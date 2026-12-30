@@ -1,38 +1,19 @@
 # Current Work
 
-> [Proposed corrections and cleanup list for review](reports/2026-12-30-lane6.md) · 2026-12-30. Existing statuses below are unchanged.
+Updated 30 December 2026 against main `b719f14d`.
 
-**Last Updated**: 2026-10-23
-**Checkout**: branch `wrap-up` (from `generated-results-guidance`, 20 commits past `origin/main` `47e65089`), not pushed. sysml-codegen: branch `wrap-up-docs` in `/home/reid/src/subset-conformance/sysml-codegen` (2 commits past its `origin/main` `6190f996`), not pushed.
+## Shipped
 
-## Current state
+- PR #36 (`4e734845`) merged validation and guidance. The validator emits `validate-report/v3`. [ADR 0006](adr/0006-each-check-lives-in-one-repo.md) assigns generator acceptance to sysml-codegen. Its guidance changes landed at `a3429411`.
+- PR #37 (`eecfac3f`) clarified value overrides. PR #38 (`b719f14d`) updated rollups and named members. The [rollup audit](active/rollup-guidance/audit.md) still says Needs Work. Later fixes include `a2808cb9`, `9e30a53c` and `0e5441e1`. Keep the record active pending a passing review or a separate close decision.
+- The [split between toolkits](backlog/epic_wrap-split.md) shipped Items 1, 2, 3 and 5. Item 4’s documentation read-through remains unchecked. The [executable subset work](backlog/epic_executable-subset-contract.md) closed Item 5 as guidance only at `470dcfb2`. Item 6 scope 1 shipped. Scopes 2–6 remain unscheduled.
 
-[OWNER] 2026-10-23: two goals, each with a test for done.
+## Next work and open decisions
 
-- **Each check lives in one repo.** Only sysml-codegen decides what the generator accepts; the validator checks only what holds for any SysML model. Done: L6 and L2 hold no copied generator checks and `tests/test_validation/test_no_generator_copies.py` refuses new ones ([ADR 0006](adr/0006-each-check-lives-in-one-repo.md), [P-0006](product/0006-l6-no-generator-copies.md)).
-- **The shipped guidance teaches what the tools actually do.** Done: every complete shipped example is marked and `tests/test_validation/test_tool_examples.py` runs it through `agentic-mbse validate` and `sysml-codegen check` (60 examples: 50 pass, 9 wrong-way, 1 pinned validate defect) ([P-0007](product/0007-shipped-examples-run-both-tools.md)). The check half skips unless `SYSML_CODEGEN` points at the generator and its licence is loaded. sysml-codegen's `docs/architecture/modeling-assumptions.md` was corrected to the same probed behaviour.
+The [backlog](backlog/BACKLOG.md) retains the P0 request to explain licence setup at initialization. Available P1 work includes PDF extraction Items 5 and 6 on OCR and inaccurate summaries. The [December review](reports/2026-12-30-lane6.md) lists the eight archived records and nine retired proposals.
 
-The `EXEC-SUBSET-CONTRACT` epic is finished with these two goals; its Item 6 is not planned. The `WRAP-SPLIT` epic is closed (all items merged).
+- The generator owner still has RG-1 on acceptance and refusal behavior and RG-2 on String metadata. R4-3 concerns fusion-tea adopting its 125-entry positional pin list.
+- PR #29 (`51d20e07`) shipped arXiv extraction. The shortcut defaults to true in `pandoc_convert.py`. The owner can still change that default.
+- The rename in `docs/patterns/semantic-hazards.md` still triggers `UNBOUND_INPUT`. Keep the pinned case in `tests/test_validation/test_tool_examples.py` and the boundary checks in `test_no_generator_copies.py`. Running the examples through the generator requires `SYSML_CODEGEN` and a loaded licence.
 
-## Active Work
-
-None. Next is merging.
-
-## To merge (owner)
-
-1. sysml-codegen `wrap-up-docs` (backlog rows `b08bbfee` and the doc fix `8e53dc3c`): push and merge.
-2. agentic-mbse `wrap-up`: push and merge. It carries the Item 5 close (`generated-results-guidance`, never pushed), the agentic-project-init update, and both goals. The L6 JSON report schema moves to `validate-report/v3` (the fold's `summarized` field is gone); nothing in sysml-codegen or the shipped skills reads it.
-3. Delete the stale branch `shipped-example-contract`; its commits are superseded by `wrap-up`.
-
-## Open owner decisions
-
-- RG-1 (sysml-codegen): should the count overrides the generator ignores (no `attribute` keyword, or in a part usage) be refused instead of silently building the default count? The guidance states today's behaviour.
-- RG-2 (sysml-codegen): should the guidance warn about String values and calc-usage result expressions that generation drops without a report?
-- R4-3: fusion-tea adopts its 125-entry positional pin list when it moves its agentic-mbse pin.
-- arXiv extraction: should the shortcut stay on by default (`ARXIV_SHORTCUT_DEFAULT`, `pandoc_convert.py:22`)?
-
-## Known gaps left
-
-- Validate L2 reports `UNBOUND_INPUT` on the `redefines` rename that `docs/patterns/semantic-hazards.md` recommends; the generator builds it. Pinned in `test_tool_examples.py` with `defect="UNBOUND_INPUT"`, so a fix flips the test.
-- 6 test failures predate this work, all environmental (pandoc and PIL missing; `/home/reid/1cfe/agentic-mbse` path absent in `test_index.py`).
-- `.project/active/` holds 12 old folders; six are finished but not archived ([active/README.md](active/README.md)).
+The previous checkout notes and environment-specific test failures are recorded at `5446aa12:.project/CURRENT_WORK.md`.

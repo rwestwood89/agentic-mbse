@@ -1,7 +1,7 @@
 # Epic: One executable-subset contract for generator, validator and guidance
 
 **Epic ID**: EXEC-SUBSET-CONTRACT
-**Status**: Draft — revised after architecture and history audit
+**Status**: Generator acceptance and guidance shipped. Item 6 scope 1 shipped. Scopes 2–6 remain unscheduled as of 2026-12-30. Earlier plans below are historical.
 **Priority**: Not assigned (owner)
 **Created**: 2026-10-14
 **Revised**: 2026-10-18 (Items 1 and 4 closed; Item 2 split into 2a and 2b); 2026-10-21 (the copied generator rules are retired: ADR 0004; Items 1, 2a, 2b, 3, 5 and 6 rewritten below)
@@ -191,7 +191,7 @@ Criteria marked "retired 2026-10-21" depended on the copied rules and no longer 
 
 ### Item 2b (sysml-codegen): Read-only readiness check and snapshot authority ✅
 
-**Closed 2026-10-22** in sysml-codegen PR #23; promise sysml-codegen P-0008. Record retained at sysml-codegen `d7366431:.project/active/subset-profile-screen/`.
+PR #23 shipped the read-only check. The separate sysml-codegen commits `d7366431` (including P-0008) and `53d3cb1b` (close record) remain outside main. The local audit covers phases 0–9. Cross-repo verification covers later changes without a standalone Phase 10 verdict.
 
 **2026-10-21, after ADR 0004:** 2b keeps `check`, the load / check / write split and refusing before writing. The screen step that ran the copy after `generate` and `check` and printed its findings is removed (sysml-codegen branch `subset-profile-screen`), so `check` reports only the generator's answer and writes nothing. Scope 1 below is retired; scopes 2 and 3 stand. sysml-codegen PR #21 (ADR 0018, an occurrence summary shared with agentic-mbse) is moot.
 

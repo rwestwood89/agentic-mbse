@@ -1,7 +1,7 @@
 # Epic: Wrap the agentic-mbse / fusion-tea split
 
 **Epic ID**: WRAP-SPLIT
-**Status**: Draft
+**Status**: Items 1, 2, 3 and 5 merged. Item 4 is unchecked. See the [backlog](BACKLOG.md) for merge evidence.
 **Priority**: High
 **Created**: 2026-10-06
 **Estimated Effort**: ~10 days across 5 items (one item lives in sysml-codegen)
@@ -44,7 +44,7 @@ Finish the toolkit so that every general capability built during the fusion-tea 
 ## Source Documents
 
 - `.project/research/20261005-204804_wrap-split-agentic-mbse-fusion-tea.md` (research) — the audit this epic implements; carries the leakage inventory, dependency-direction check, and open questions.
-- `.project/active/native-skill-distribution/spec.md` (spec, draft, product-lens CLEAR) — existing contract for the native source reconciliation; adopted as Item 1 rather than respecified.
+- `.project/completed/20261009_native-skill-distribution/spec.md` (closed 2026-10-09) — existing contract for the native source reconciliation; adopted as Item 1 rather than respecified.
 - `/home/reid/1cfe/agentic-mbse-native-skills/.project/active/native-skills/{plan,remediation,audit}.md` (plan/evidence) — native installer requirements and accepted remediations; inherited, not reopened.
 - fusion-tea `.project/concepts/goal-driven-model-development-harness.md` (concept) — `[OWNER]` goals are general to systems engineering; owner stop rules.
 - fusion-tea `.project/concepts/run-study-skill.md` and `run-study-skill-design.md` (concept, concept-design) — owner factoring of the study capability as skill + runbook + policy + tools; `[OWNER-VERBATIM]` intake and role statements.
@@ -116,11 +116,11 @@ Owner decisions in the header apply to every item. Each item's spec inherits the
 - [x] fusion-tea's target-owned text has ledger rows and a proposed move into fusion-tea-owned files; the owner has a post-merge runbook rehearsed on a copy (SC9, SC10).
 - [x] An integration branch carrying `main`'s full history plus the native work passes pytest, ruff and mypy and is ready for the owner to merge; an independent audit covers the A–K remediations and this item's installer changes (SC11, SC12).
 
-**Required Reading**: `.project/active/native-skill-distribution/spec.md`; `/home/reid/1cfe/agentic-mbse-native-skills/.project/active/native-skills/{plan,remediation,audit}.md`; `/home/reid/1cfe/fusion-tea/.project/active/harness-right-size/{report.md,installed.json}`; research § 4.
+**Required Reading**: `.project/completed/20261009_native-skill-distribution/spec.md`; `/home/reid/1cfe/agentic-mbse-native-skills/.project/active/native-skills/{plan,remediation,audit}.md`; `/home/reid/1cfe/fusion-tea/.project/active/harness-right-size/{report.md,installed.json}`; research § 4.
 
 **Deliverables**:
-- `.project/active/native-skill-distribution/{design,plan}.md` (spec already exists)
-- Difference-disposition table, runtime-adaptation list and install verification record under `.project/active/native-skill-distribution/evidence/`
+- `.project/completed/20261009_native-skill-distribution/{design,plan}.md` (spec already exists)
+- Difference-disposition table, runtime-adaptation list and install verification record under `.project/completed/20261009_native-skill-distribution/evidence/`
 - Ledger rows, the proposed fusion-tea change, and the rehearsed post-merge runbook
 - Integration branch ready for the owner to merge
 
@@ -443,5 +443,5 @@ Gate: CLEAR
 
 ---
 
-**Last Updated**: 2026-10-09 (Item 1 section, timeline and sequencing rule aligned with the revised Item 1 spec)
-**Next Action**: `/_my_spec` on Item 5 (in progress 2026-10-08); `/_my_design` on Item 1 (spec exists) and `/_my_spec` on Item 3 in parallel.
+**Last Updated**: 2026-12-30
+**Next Action**: Verify the Item 4 read-through of shipped documentation.

@@ -2,7 +2,7 @@
 
 Prioritized list of epics and features.
 
-**Last Updated**: 2026-10-21
+**Last Updated**: 2026-12-30
 
 ---
 
@@ -18,11 +18,11 @@ Prioritized list of epics and features.
 
 | Item | Status | Evidence / next step |
 |------|--------|----------------------|
-| `EXEC-SUBSET-CONTRACT` | [AGENT] Epic drafted 2026-10-14 at owner request ("a plan to fix this once and for all"); priority not assigned; 5 owner decisions open. Item 1 closed 2026-10-18 (R1 and R3 decided; `completed/20261018_exec-subset-profile/`). Item 2a closed 2026-10-20 (sysml-codegen; owner gates RG-1, RG-2, RG-3 pending). 2026-10-21: the copied generator rules are retired ([ADR 0004](../adr/0004-generator-is-the-only-generation-authority.md), `completed/20261022_retire-subset-profile/`, in progress with Item 2b) | Only the generator says whether a model generates: shipped guidance states its three structural limits, the workflow runs `sysml-codegen check` early when a project targets generated code, and shipped examples are tested against the generator (Item 5); positional-binding L2 check and semantic-hazard register. Item 1's subset profile is retired. Absorbs `GENERATOR-SUBSET-PATTERNS`. [Epic](epic_executable-subset-contract.md) |
+| `EXEC-SUBSET-CONTRACT` | The shared profile was retired. Conformance and the read-only generator check shipped. Item 5 closed as guidance only. | [Epic](epic_executable-subset-contract.md) · Item 6 scope 1 shipped. Scopes 2–6 remain unscheduled. RG-1 and RG-2 remain with the generator owner. |
 | `GENERATOR-SUBSET-PATTERNS` | [AGENT] Filed 2026-10-13 at owner request from consumer project dc3 (WI-008); priority not assigned | Capture, teach and enforce: (1) positional binding of calc-usage inputs (KerML: a Step's parameter redefines the type's parameter at the same position; a reordered `in x = …` silently swaps values) — validator check; (2) the generator's executable subset (part-owned asserts, numeric predicates, `sum` only, fixed arity, exact design counts, one-level named subsetting, compose by specialized defs, String metadata) — pattern doc and L6 parity with generator refusals (2026-10-21: L6 parity replaced by guidance plus an early `sysml-codegen check`, ADR 0004); (3) SysIDE evaluator-author notes; (4) expert-agent dispatch guidance. [Item](item_generator-subset-patterns.md) |
-| `ARXIV-EXTRACTION` | Closed 2026-10-18; certified; branch `fix/arxiv-extraction` not yet merged | [Archive](../completed/20261018_arxiv-extraction/). [OWNER] open gate: should the shortcut stay on by default? It ships on (`ARXIV_SHORTCUT_DEFAULT`, `pandoc_convert.py:22`). Follow-up `ARXIV-SVG-NESTED-IMAGE` (P3); the PDF-URL provenance mismatch is noted on `EXTRACT-PROVENANCE-HOOK` |
+| `ARXIV-EXTRACTION` | Closed 2026-10-18; certified; merged in #29 (`51d20e07`) | [Archive](../completed/20261018_arxiv-extraction/). [OWNER] open gate: should the shortcut stay on by default? It ships on (`ARXIV_SHORTCUT_DEFAULT`, `pandoc_convert.py:22`). Follow-up `ARXIV-SVG-NESTED-IMAGE` (P3); the PDF-URL provenance mismatch is noted on `EXTRACT-PROVENANCE-HOOK` |
 | `L6-LIBRARY-ALIAS-SOURCE` | [AGENT] Filed 2026-10-04 at `L6-EXPOSE-CONSISTENCY` close; recorded limitation, not a regression | An EXPOSE alias to an attribute of a part typed by a `library/` part definition passes Level 6 even when that source value is unset, because completeness path-filters the source declaration and skips the alias ([audit](../completed/20261004_l6-expose-consistency/audit.md) advisory; design R4/B4). How required values on referenced library parts get verified is undecided |
-| `NATIVE-DISTRIBUTION-RECONCILIATION` | [AGENT] Draft residual-work spec; product-lens CLEAR; adopted 2026-10-06 as Item 1 of `WRAP-SPLIT` (P1) | [Distribution spec](../active/native-skill-distribution/spec.md); [epic](epic_wrap-split.md) |
+| `NATIVE-DISTRIBUTION-RECONCILIATION` | Closed 2026-10-09 as Item 1 of `WRAP-SPLIT`, merged in #18 | [Distribution spec](../completed/20261009_native-skill-distribution/spec.md); [epic](epic_wrap-split.md) |
 | `CMDREF-001` | [INHERITED: epic_command-refresh.md] P2 draft; scope reconciliation needed | September simplification overlaps this July proposal; inspect remaining objectives before decomposition |
 | `VALIDATE-SUMP-PUMP-NONDETERMINISM` | [AGENT] Filed 2026-10-18 at `EXEC-SUBSET-CONTRACT` Item 1 close (R3 approved by owner); predates Item 1 | `agentic-mbse validate tests/fixtures/sump_pump` output varies run to run at both the base and final revisions: the directory loads three variants of the same packages. Item 3 Phase 1 (2026-10-18) adds: L6's `pump_fit` ERROR appears on 5–10 of 10 fresh loads, and L2 and L4 results also vary, because the three copies (`right/`, `seed/`, `wrong/`) declare the same `Drainage` and `Station` packages and `import Drainage::*` becomes ambiguous; each subfolder alone is stable (`completed/20261020_l6-subset-profile/evidence/session-check.md`). Test-fixture hygiene, outside the epic ([evidence](../completed/20261018_exec-subset-profile/evidence/validate-diff.md)) |
 | `VALIDATE-SEMA-DIAGNOSTICS` | [AGENT] Filed 2026-10-18 from `EXEC-SUBSET-CONTRACT` Item 4 design review (M1, M4); priority not assigned | No validation level reports SysIDE semantic or validation diagnostics (`diagnostics.sema`, `diagnostics.validation`): L1 reads only parser diagnostics. Item 4 Phase 1 found `validate --level=1` passes a model SysIDE rejects with `redefinition-direction-conformance` (in `diagnostics.validation`), so `reference-error` (unresolved types, e.g. `No Type named 'Sbu' found.`) and errors such as "Subject must be the first input parameter" pass every level. Item 4 handles only the positional consequence (placeholder typing reported as unverifiable). Evidence: `completed/20261018_positional-binding-check/learning-findings.md` (Design review questions) |
@@ -60,7 +60,11 @@ Prioritized list of epics and features.
 
 ## P0 - Critical Priority
 
-*No P0 epics*
+### [INIT-SYSIDE-LICENCE] Explain SysIDE licence setup during initialization
+
+**Status**: Open · P0 carried forward from `5446aa12:BACKLOG.md`.
+
+A fresh project initialized for generated execution had no template, key reminder or README instructions. The CLI already loads dotenv and ignores these files in Git. Create a placeholder only when the file is absent, preserve existing files, explain that `SYSIDE_LICENSE_KEY` is required and document setup in the generated README. Never show the value.
 
 ---
 
@@ -83,22 +87,22 @@ Prioritized list of epics and features.
 
 **Priority**: P1
 **Effort**: ~9 days (5 items + 0.5 d integration)
-**Status**: Draft epic; decomposition approved by owner 2026-10-06; research seam ruled in by owner 2026-10-06 and added as Item 5 on 2026-10-08; product-lens CLEAR
+**Status**: Items 1, 2, 3 and 5 merged. Item 4 still needs evidence of a read-through.
 **Epic**: `.project/backlog/epic_wrap-split.md`
 **Research**: `.project/research/20261005-204804_wrap-split-agentic-mbse-fusion-tea.md`
 
-**Problem**: The goal and study layers (`run-goal`, `narrate-goal`, `run-study`) live only in fusion-tea; MR-7's enforcement sits in a tool-owned file that re-init deletes; agentic-mbse's shipped surfaces carry consumer-specific pointers and machine paths; the research acquisition seam the goal layer delegates to exists only as fusion-tea scripts; the native installer branch is 57 commits behind `main`'s content.
+**Original problem**: The goal and study layers (`run-goal`, `narrate-goal`, `run-study`) live only in fusion-tea; MR-7's enforcement sits in a tool-owned file that re-init deletes; agentic-mbse's shipped surfaces carry consumer-specific pointers and machine paths; the research acquisition seam the goal layer delegates to exists only as fusion-tea scripts; the native installer branch is 57 commits behind `main`'s content.
 
 **Goal**: Each skill installs from its owning repo (goal layer from agentic-mbse, study layer from sysml-codegen); the design-choice principle ships generally; shipped surfaces read as general rules with fusion kept only as labelled examples; nothing removed is lost to fusion-tea.
 
 **Owner decisions**: study layer and tools go to sysml-codegen; the research seam ports to agentic-mbse; fusion vocabulary acceptable as examples; no loss of information for fusion-tea (migration ledger).
 
 **Items**:
-- [x] Item 1: Reconcile native installer source with `main` (adopts `NATIVE-DISTRIBUTION-RECONCILIATION`) ✅ closed 2026-10-09, awaiting owner merge
-- [x] Item 2: Port the goal layer and the design-choice principle ✅ closed 2026-10-12, awaiting owner merge
-- [ ] Item 3: Move the study layer to sysml-codegen (external work, tracked here)
+- [x] Item 1: Reconcile native installer source with `main` (adopts `NATIVE-DISTRIBUTION-RECONCILIATION`) ✅ closed 2026-10-09, merged in #18
+- [x] Item 2: Port the goal layer and the design-choice principle ✅ closed 2026-10-12, merged in #21
+- [x] Item 3: Move the study layer to sysml-codegen (sysml-codegen #20 and agentic-mbse #24–26)
 - [ ] Item 4: Read-through sweep of shipped surfaces
-- [x] Item 5: Port the research acquisition seam ✅ closed 2026-10-12, awaiting owner merge
+- [x] Item 5: Port the research acquisition seam ✅ closed 2026-10-12, merged in #23
 
 ---
 
@@ -142,7 +146,7 @@ model-side mirror of codegen's V11 (hard FAIL). Recorded by Item 7 as a candidat
 
 **Priority**: P2
 **Effort**: ~0.5–1 day (needs a shared sanitizer)
-**Status**: Ready — shared sanitizer landed; sibling-scope collector still needed
+**Status**: Moot as of 2026-12-30 under [ADR 0006](../adr/0006-each-check-lives-in-one-repo.md). Generator-specific checks belong in sysml-codegen. The original proposal below is historical.
 **Source**: UPSTREAM-FINDINGS Item 12 (C8); identifier-sanitization (Item 5); PUSH-DOWN Item 2
 
 **Idea**: WARN when two distinct SysML sibling names sanitize to one Python identifier, before
@@ -159,8 +163,8 @@ the same pair under unrelated owners should not warn.
 **Rationale**: PUSH-DOWN Item 2 moved the sanitizer into agentic-mbse, removing the drift risk.
 The remaining work is the sibling-scope collector. That collector is broader than the utility move and should land with dedicated positive and unrelated-namespace negative fixtures. codegen's duplicate-path error remains the backstop until then.
 
-**Item 9 disposition (R-C8): KEEP FILED.** Item 5 landed SC-4 sanitizer-injectivity fail-fast in
-codegen, so a two-names-one-identifier collision fails loudly at generation. PUSH-DOWN Item 2 removed the shared-sanitizer blocker; this row now tracks only the Level-6 pre-warn collector.
+**Earlier Item 9 disposition (R-C8), superseded by ADR 0006.** Item 5 landed SC-4 sanitizer-injectivity fail-fast in
+codegen, so a two-names-one-identifier collision fails loudly at generation. PUSH-DOWN Item 2 removed the shared-sanitizer blocker; this row then tracked only the Level-6 pre-warn collector.
 
 ---
 
@@ -245,7 +249,7 @@ codegen, so a two-names-one-identifier collision fails loudly at generation. PUS
 
 **Priority**: P2
 **Effort**: ~0.5 day
-**Status**: Filed by sysml-codegen PUSH-DOWN Item 1
+**Status**: Moot as of 2026-12-30 under [ADR 0006](../adr/0006-each-check-lives-in-one-repo.md). Generator-specific checks belong in sysml-codegen. The original proposal below is historical.
 **Source**: sysml-codegen `.project/active/expression-reconstruction-push-down/design.md` SC-G
 
 **Rule**: Warn when codegen-compatible validation sees an expression shape that reconstructs only through the opaque `str(node)` fallback.
@@ -290,7 +294,7 @@ codegen, so a two-names-one-identifier collision fails loudly at generation. PUS
 
 **Priority**: P2
 **Effort**: ~0.5-1 day
-**Status**: Filed - needs codegen precedence facts or shared precedence contract
+**Status**: Moot as of 2026-12-30 under [ADR 0006](../adr/0006-each-check-lives-in-one-repo.md). Generator-specific checks belong in sysml-codegen. The original proposal below is historical.
 **Source**: PUSH-DOWN Item 3 hierarchy-profile close-out
 
 **Rule**: Warn when one consumer scope has both a design-level override and a type-level literal
@@ -310,7 +314,7 @@ design override scope and supplied-value/codegen policy that intentionally remai
 
 **Priority**: P2
 **Effort**: ~0.5 day
-**Status**: Filed - coordinate with existing expression-profile unsupported-shape rows
+**Status**: Moot as of 2026-12-30 under [ADR 0006](../adr/0006-each-check-lives-in-one-repo.md). Generator-specific checks belong in sysml-codegen. The original proposal below is historical.
 **Source**: PUSH-DOWN Item 3 hierarchy-profile close-out
 
 **Rule**: Warn when a `ReferenceUsage` redefinition classifies as `EXPRESSION` and the expression
@@ -330,7 +334,7 @@ for operators/functions belongs to the existing expression-profile checks. This 
 
 **Priority**: P2
 **Effort**: ~0.5-1 day
-**Status**: Filed - needs model-level multiplicity fixture and Level-6 integration
+**Status**: Moot as of 2026-12-30 under [ADR 0006](../adr/0006-each-check-lives-in-one-repo.md). Generator-specific checks belong in sysml-codegen. The original proposal below is historical.
 **Source**: PUSH-DOWN Item 3 hierarchy-profile close-out
 
 **Rule**: Warn when a child `PartUsage` multiplicity has no resolvable `cached_lower_bound`, or when
@@ -350,7 +354,7 @@ fixture and integration path. Filing avoids a mock-only validator that would not
 
 **Priority**: P2
 **Effort**: ~1 day
-**Status**: Filed - needs usage-type indexing or shared type-selection facts
+**Status**: Moot as of 2026-12-30 under [ADR 0006](../adr/0006-each-check-lives-in-one-repo.md). Generator-specific checks belong in sysml-codegen. The original proposal below is historical.
 **Source**: PUSH-DOWN Item 3 hierarchy-profile close-out
 
 **Rule**: Warn when a usage has multiple incomparable owned typings that can supply different
@@ -370,7 +374,7 @@ Those surfaces remain in sysml-codegen for PUSH-DOWN Item 3, so the profile rule
 
 **Priority**: P2
 **Effort**: ~0.5-1 day
-**Status**: Filed - needs aggregation-profile integration over shared aggregation facts
+**Status**: Moot as of 2026-12-30 under [ADR 0006](../adr/0006-each-check-lives-in-one-repo.md). Generator-specific checks belong in sysml-codegen. The original proposal below is historical.
 **Source**: PUSH-DOWN Item 4 aggregation-profile close-out
 
 **Rule**: Warn when a codegen-targeted aggregation expression uses `sum(...)` on an operand that
@@ -390,7 +394,7 @@ shared aggregation facts. PUSH-DOWN Item 4 preserves generation behavior and avo
 
 **Priority**: P2
 **Effort**: ~0.5-1 day
-**Status**: Filed - profile-only warning must not change generation behavior
+**Status**: Moot as of 2026-12-30 under [ADR 0006](../adr/0006-each-check-lives-in-one-repo.md). Generator-specific checks belong in sysml-codegen. The original proposal below is historical.
 **Source**: PUSH-DOWN Item 4 aggregation-profile close-out
 
 **Rule**: Preserve current generation behavior for wrapper unwrapping. Any profile-only warning for
@@ -410,7 +414,7 @@ future profile work, not part of this behavior-preserving move.
 
 **Priority**: P2
 **Effort**: ~0.5 day
-**Status**: Filed - aggregation-specific literal-term policy
+**Status**: Moot as of 2026-12-30 under [ADR 0006](../adr/0006-each-check-lives-in-one-repo.md). Generator-specific checks belong in sysml-codegen. The original proposal below is historical.
 **Source**: PUSH-DOWN Item 4 aggregation-profile close-out
 
 **Rule**: Warn when a literal appears where codegen aggregation decomposition cannot use it as a
@@ -777,7 +781,7 @@ feature refs all resolve to same-part owned siblings (a codegen FORMULA, verifie
 
 ### FORMULA teaching reconciliation
 
-Implemented in `9cf6b3c`; the retained [spec](../active/formula-teaching-reconciliation/spec.md) records the surgical teaching change. Independent recertification was not performed by this tracking refresh.
+Implemented in `9cf6b3c`; the retained [spec](../completed/20261230_formula-teaching-reconciliation/spec.md) records the surgical teaching change. Independent recertification was not performed by this tracking refresh.
 
 | Item | Completed | Duration | Notes |
 |------|-----------|----------|-------|

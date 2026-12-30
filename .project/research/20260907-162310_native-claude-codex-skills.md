@@ -19,11 +19,11 @@ This concerns the product in `claude/`, installed into target modeling projects.
 
 ## Summary
 
-- **Native support is feasible.** All 15 shipped command files load as skills in both clients, alongside the ten existing skills. Moving files alone does not adapt tool names, native agent definitions, user questions, permissions, or hardcoded paths. See the [discovery spike](../active/spike-native-skill-install/findings.md).
+- **Native support is feasible.** All 15 shipped command files load as skills in both clients, alongside the ten existing skills. Moving files alone does not adapt tool names, native agent definitions, user questions, permissions, or hardcoded paths. See the [discovery spike](../completed/20261230_spike-native-skill-install/findings.md).
 - **Claude migration is mostly mechanical.** Preserve names and bodies, package supporting files, and deliberately handle visibility, duplicate legacy commands, and platform-specific metadata. Existing commands remain supported; migration is not urgent for compatibility ([Claude skills](https://code.claude.com/docs/en/skills)).
 - **Codex supports the core workflow patterns:** local tools, skills, custom agents, parallel delegation, file-backed plans, web research, MCP, and hooks. Several have different interfaces or policy semantics. “Supported pattern” does not mean a Claude configuration file can be copied unchanged. The feature matrix distinguishes these cases.
 - **Prefer shared authoring and shared installed skills, with small native adapters.** A project-local `.agents/skills/<name>/` tree plus per-skill `.claude/skills/<name>` relative symlinks worked in both clients and after relocation. Copies worked as a fallback.
-- **Migration must fix ownership handling.** Spikes reproduced silently lost skill edits, lost protection after skipping a modified command, and forced command installation writing through symlinks. These are existing installer defects, not platform limitations ([installer findings](../active/spike-native-skill-install/installer-findings.md)).
+- **Migration must fix ownership handling.** Spikes reproduced silently lost skill edits, lost protection after skipping a modified command, and forced command installation writing through symlinks. These are existing installer defects, not platform limitations ([installer findings](../completed/20261230_spike-native-skill-install/installer-findings.md)).
 
 ## Evidence and Limits
 
@@ -37,13 +37,13 @@ Three fresh research agents inventoried shipped content, installers, and surroun
 | Official documented capability | Codex custom TOML agents, delegation, skills, hooks, MCP and security controls; Claude migration/metadata semantics |
 | Not certified here | Full modeling run, actual custom Codex role spawn, nested modeling orchestration, question UI, hook dispatch, Docling integration, external-source permissions, Windows/macOS |
 
-The attempted Codex custom-agent probe was **inconclusive**: `debug prompt-input` returned messages without a role catalog. That does not disprove documented support. Claude registered all five rendered expert agents. See [role results](../active/spike-native-skill-install/role-results.json).
+The attempted Codex custom-agent probe was **inconclusive**: `debug prompt-input` returned messages without a role catalog. That does not disprove documented support. Claude registered all five rendered expert agents. See [role results](../completed/20261230_spike-native-skill-install/role-results.json).
 
 ## 1. Switching Claude Commands to Skills
 
 ### File layout and migration behavior
 
-The local spike converts each command to `<name>/SKILL.md` without changing its content. Claude lists all 15 workflows plus `pdf-analysis`, `python-debugger`, and `record-learning`. Seven reference-only skills remain hidden from the invocable command catalog. Codex lists all 25 bundles without loader errors ([probe](../active/spike-native-skill-install/probe.py), [results](../active/spike-native-skill-install/results.json)).
+The local spike converts each command to `<name>/SKILL.md` without changing its content. Claude lists all 15 workflows plus `pdf-analysis`, `python-debugger`, and `record-learning`. Seven reference-only skills remain hidden from the invocable command catalog. Codex lists all 25 bundles without loader errors ([probe](../completed/20261230_spike-native-skill-install/probe.py), [results](../completed/20261230_spike-native-skill-install/results.json)).
 
 Claude uses the skill directory name for a project slash command. Same-name skills override legacy commands. `user-invocable: true` does not mean manual-only; `disable-model-invocation: true` controls automatic invocation. `allowed-tools` grants per-turn permissions rather than restricting the tool set. Arguments are appended when no substitution consumes them. These distinctions matter during conversion ([Claude frontmatter and invocation](https://code.claude.com/docs/en/skills#frontmatter-reference)).
 
@@ -187,7 +187,7 @@ The spike establishes three concrete requirements for a safe implementation:
 2. Handle skill contents individually or with an explicit owned-tree policy. Current re-init deletes the entire directory, including owner additions (`src/agentic_mbse/cli/__init__.py:471`, `:823`).
 3. Unlink installer-owned destination symlinks before copying; never write through them accidentally. The hash-aware helper does this, while forced `install-commands` does not (`src/agentic_mbse/cli/__init__.py:431`, `:1053`).
 
-These are [INFERRED] implementation needs from observed failure modes, not owner-originated requirements. See [executed installer evidence](../active/spike-native-skill-install/installer-findings.md).
+These are [INFERRED] implementation needs from observed failure modes, not owner-originated requirements. See [executed installer evidence](../completed/20261230_spike-native-skill-install/installer-findings.md).
 
 Codex protects `.agents` and `.codex` within writable roots. Normal shell installation outside the assistant is straightforward; in-session installation/update can require the client's approval path. Symlinking is not a way to grant writes or bypass that protection ([security](https://learn.chatgpt.com/docs/agent-approvals-security#protected-paths-in-writable-roots)). Model outputs should stay in ordinary project directories, never beside installed skill scripts.
 
