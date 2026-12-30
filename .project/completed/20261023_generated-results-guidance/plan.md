@@ -52,30 +52,22 @@ No pushes, PRs or merges in any phase (owner, RG-3). Do not touch sysml-codegen'
 
 ## Environment Setup
 
-**Licence.** Every SysIDE-touching command needs `SYSIDE_LICENSE_KEY`: `set -a; source /home/reid/src/subset-conformance/agentic-mbse/.env; set +a`. sysml-codegen's licensed tests skip without it, so a green run with no key is not a full run (sysml-codegen `CLAUDE.md`, Commands).
+**Replay note, 2026-12-30.** The original detached checkouts named above are historical. Use sibling checkouts of agentic-mbse, sysml-codegen and teax. Read the licence in place with `uv run --env-file "$HOME/src/agentic-mbse/.env"`. The generated project's init step does not provision that file. If the key is missing the licensed generator tests can skip.
 
-**Test commands.**
-- agentic-mbse: `uv run pytest tests/` (repo `CLAUDE.md`), `uv run ruff check src/ tests/`.
-- sysml-codegen default lane: from the sysml-codegen root, `uv run --extra dev pytest tests/`, `uv run --extra dev ruff check src/`, `uv run --extra dev mypy src/`. sysml-codegen's own venv cannot import simkit (no `pandas`), so every test that runs a package skips there.
+From agentic-mbse, run `uv run --env-file "$HOME/src/agentic-mbse/.env" pytest tests/` and `uv run ruff check src/ tests/`. From sysml-codegen, run `uv run --env-file "$HOME/src/agentic-mbse/.env" --extra dev pytest tests/`, `uv run --extra dev ruff check src/` and `uv run --extra dev mypy src/`.
 
-**The simkit lane (how sysml-codegen tests get simkit).** simkit comes from `/home/reid/src/teax/packages/teax-simkit`, as in the spike (`spike/codegen.sh`). The interpreter is the agentic-mbse worktree's venv (`/home/reid/src/subset-conformance/agentic-mbse/.venv/bin/python`), which has `pytest`, SysIDE, `pandas` and simkit's other dependencies (orchestrator-verified 2026-10-22: `import pandas, simkit, pytest, syside` succeeds with teax-simkit on `PYTHONPATH`). This matches sysml-codegen's existing `execution` marker note (`pyproject.toml:50`, "needs the agentic-mbse venv with teax-simkit on sys.path") and keeps sysml-codegen's tests independent of any consumer project. The sysml-codegen and agentic-mbse sources go first on `PYTHONPATH`, so the venv's own installed copies are not used. No bytecode is written, so dc3 and TEAx stay clean. From the sysml-codegen root:
+### Historical simkit lane
+
+The owner dropped `compare` on 2026-10-23. The following command applies only to a revision containing `tests/compare`. From the sysml-codegen root, use the sibling agentic-mbse environment with pytest, SysIDE, pandas and the simkit dependencies installed.
 
 ```bash
-set -a; source /home/reid/src/subset-conformance/agentic-mbse/.env; set +a
-PYTHONPATH=src:/home/reid/src/subset-conformance/agentic-mbse/src:/home/reid/src/teax/packages/teax-simkit \
+PYTHONPATH="$PWD/src:$PWD/../agentic-mbse/src:$PWD/../teax/packages/teax-simkit" \
 PYTHONDONTWRITEBYTECODE=1 \
-/home/reid/src/subset-conformance/agentic-mbse/.venv/bin/python -m pytest tests/compare -p no:cacheprovider -rs
+uv run --project ../agentic-mbse --env-file "$HOME/src/agentic-mbse/.env" \
+    python -m pytest tests/compare -p no:cacheprovider -rs
 ```
 
-Call this "the simkit lane" below. It does not use sysml-codegen's existing `execution` marker lane (`tests/execution/`), because that lane's autouse fixture requires a `CODEGEN_EXECUTION_PROVENANCE` manifest (`tests/execution/conftest.py:14-24`), which this work does not build.
-
-**What a simkit-needing test does when simkit is missing.** It skips with a stated reason; it never passes silently. `tests/compare/conftest.py` defines `requires_simkit`, a `pytest.mark.skipif` with reason `"simkit (TEAx teax-simkit) is not importable; run the simkit lane (plan.md, Environment Setup)"`, in the same style as `requires_license` (`tests/conftest.py:25-39`). The exit check of each sysml-codegen phase runs the simkit lane and requires **0 skipped** in `tests/compare`, so a lane that silently lost simkit fails the check. The test of `compare`'s own "simkit missing" exit does not depend on the environment: it forces the import to fail (`monkeypatch.setitem(sys.modules, "simkit", None)`), so it runs in both lanes.
-
-**Running `compare` by hand** (Phases 4, 6): `spike/codegen.sh -m sysml_codegen compare --models <dir>` from agentic-mbse's `spike/` folder. `codegen.sh` puts the sysml-codegen checkout's `src` first, so it runs whatever branch that checkout has; check it is on `native-generated-compare`.
-
-**Scratch output.** Packages, runs and byte-identity records go under `/tmp/grg-impl/`, outside every repo.
-
----
+The historical gate required zero skips. This is separate from the execution tests that need a provenance manifest. The archived spike scripts, checked steps, paths and command examples below record the original experiment. They assume the former checkout layout and are not current setup instructions. For the original environment description see `470dcfb2` at this path.
 
 ## Phase 0: Branch and baselines
 
