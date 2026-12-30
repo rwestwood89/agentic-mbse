@@ -1,5 +1,7 @@
 # Current Work
 
+> [Proposed corrections and cleanup list for review](reports/2026-12-30-lane6.md) · 2026-12-30. Existing statuses below are unchanged.
+
 **Last Updated**: 2026-10-23
 **Checkout**: branch `wrap-up` (from `generated-results-guidance`, 20 commits past `origin/main` `47e65089`), not pushed. sysml-codegen: branch `wrap-up-docs` in `/home/reid/src/subset-conformance/sysml-codegen` (2 commits past its `origin/main` `6190f996`), not pushed.
 
