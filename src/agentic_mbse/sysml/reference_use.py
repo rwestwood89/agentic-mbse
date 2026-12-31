@@ -27,6 +27,7 @@ from uuid import UUID
 from agentic_mbse.errors import SemanticEvidenceCode, SemanticEvidenceError
 from agentic_mbse.sysml.data_models import ResolvedTargetFact, SingletonTerm
 from agentic_mbse.sysml.invocation_allowlist import (
+    REAL_FUNCTIONS,
     STANDARD_SUM_FUNCTION_ID,
     is_supported_invocation_id,
 )
@@ -323,12 +324,11 @@ def _walk(node: Any, *, plural: bool, depth: int) -> list[ReferenceUse]:
     if unit_value is not None:
         return _walk(unit_value, plural=plural, depth=depth + 1)
 
+    operands = operand_bearing_operands(node)
     if SysideAdapter.is_instance(node, "InvocationExpression") and not SysideAdapter.is_instance(
         node, "OperatorExpression"
     ):
-        _require_supported_invocation(node)
-
-    operands = operand_bearing_operands(node)
+        _require_supported_invocation(node, len(operands))
     if not operands:
         return []
     operand_plural = plural or _is_plural_invocation(node)
@@ -399,11 +399,6 @@ def _is_plural_invocation(node: Any) -> bool:
     return _invoked_function_id(node) == STANDARD_SUM_FUNCTION_ID
 
 
-def _is_supported_invocation(node: Any) -> bool:
-    function_id = _invoked_function_id(node)
-    return function_id is not None and is_supported_invocation_id(function_id)
-
-
 def _invocation_reference(node: Any) -> str | None:
     """The authored invocation for a diagnostic, or ``None`` when SysIDE cannot give it."""
     try:
@@ -422,8 +417,8 @@ def _invoked_function_name(node: Any) -> str | None:
     return str(name) if name else None
 
 
-def _require_supported_invocation(node: Any) -> None:
-    """Refuse every ordinary invocation outside the allowlist (today, the exact ``sum``).
+def _require_supported_invocation(node: Any, arity: int) -> None:
+    """Refuse every ordinary invocation outside the allowlist or with wrong scalar arity.
 
     Operator expressions share SysIDE's invocation base but are handled by their own
     grammar.  For an ordinary call, declaration identity is the capability boundary.
@@ -434,19 +429,26 @@ def _require_supported_invocation(node: Any) -> None:
     the generator's ES-005 refusal path; the allowlist it consults is the pure
     :mod:`~agentic_mbse.sysml.invocation_allowlist`.
     """
-    if _is_supported_invocation(node):
-        return
-    reference = _invocation_reference(node)
-    function_name = _invoked_function_name(node) or "<unresolved>"
+    identity = _invoked_function_id(node)
+    if identity is not None and is_supported_invocation_id(identity):
+        scalar = REAL_FUNCTIONS.get(identity)
+        if scalar is None or scalar[1] == arity:
+            return
+        name, required = scalar
+        detail = f"RealFunctions::{name} expects {required} scalar operands, received {arity}"
+    else:
+        function_name = _invoked_function_name(node) or "<unresolved>"
+        detail = (
+            f"invocation of {function_name!r} is valid SysML but is not supported by "
+            "this executable subset; supported calls are NumericalFunctions::sum and "
+            "RealFunctions::sqrt, floor, min, max"
+        )
     raise SemanticEvidenceError(
         SemanticEvidenceCode.EXPRESSION_KIND_UNSUPPORTED,
         operation="inspect_reference_uses",
-        detail=(
-            f"invocation of {function_name!r} is valid SysML but is not supported by "
-            "this executable subset; only NumericalFunctions::sum is supported"
-        ),
+        detail=detail,
         location=SysideAdapter.get_source_location(node),
-        reference=reference,
+        reference=_invocation_reference(node),
     )
 
 
