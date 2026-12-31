@@ -5,7 +5,7 @@ Schema `validate-report/v3` (v1 named each level's structured detail `profile`; 
 run, levels in run order, written after the run, including crashed levels. Each level carries
 its structured issues (with how each is shown), the issue strings that have no structured form
 (`unstructured`), its warnings, and its structured detail (L6: the execution target and where it
-came from). The text output keeps its truncation.
+came from). The default text output is a preview. Use --verbose for all findings.
 """
 
 from __future__ import annotations

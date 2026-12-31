@@ -27,6 +27,7 @@ from .adr002 import (
     check_static_expressions,
     check_static_function_invocations,
     check_supported_operators,
+    is_complete_formula,
     is_expose_binding,
 )
 from .common import (
@@ -243,7 +244,7 @@ def check_design_attr_completeness(
     design_path_filter: str | None = "designs",
 ) -> tuple[list[ValidationIssue], int]:
     """
-    Validate design attributes have values or EXPOSE bindings.
+    Validate design attributes have static values, formulas or EXPOSE bindings.
 
     Checks:
     - Design attrs in designs/ have feature_value_expression or binding
@@ -301,6 +302,8 @@ def check_design_attr_completeness(
                 try:
                     evaluate_true_static_expression(attr.feature_value_expression)
                 except Unextractable as e:  # only the evaluator's own signal (D16)
+                    if is_complete_formula(attr, attr.feature_value_expression):
+                        continue
                     issues.append(
                         ValidationIssue(
                             level=6,
@@ -313,8 +316,8 @@ def check_design_attr_completeness(
                             element_name=attr_name,
                             location=location,
                             suggestion=(
-                                "Ensure the attribute value is a literal number or "
-                                "static arithmetic expression (no feature references)"
+                                "Use a static number, a direct sibling alias or arithmetic "
+                                "over assigned attributes of the same part"
                             ),
                         )
                     )
@@ -662,6 +665,12 @@ def validate_architecture(
             **code_counts,
         },
     )
+
+    if design_path_filter and not any(design_path_filter in file.resolve().parts for file in files):
+        result.warnings.append(
+            f"No SysML file is under '{design_path_filter}/'. "
+            "Design attribute completeness checked no files."
+        )
 
     for issue in all_issues:
         result.add_issue(issue)

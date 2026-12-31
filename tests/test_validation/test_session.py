@@ -35,8 +35,7 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 # Every fixture model directory the levels can be pointed at (each level globs **/*.sysml).
 SESSION_FIXTURES = [
     "sample_models",
-    # sump_pump's three variants declare the same packages, so loading the whole folder varies
-    # from load to load with or without a session (backlog VALIDATE-SUMP-PUMP-NONDETERMINISM).
+    "sump_pump",
     "sump_pump/right",
     "sump_pump/seed",
     "sump_pump/wrong",

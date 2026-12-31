@@ -222,6 +222,7 @@ def _extract_constraint_facts(
         key=_constraint_sort_key,
     )
 
+    inherited = _inheritance_index(constraints, candidate_contexts)
     formals_cache: dict[str, list[FormalFact]] = {}
 
     def formals_for(definition: Any) -> list[FormalFact]:
@@ -252,7 +253,7 @@ def _extract_constraint_facts(
         advisory = _vacuous_asserted_gate_fact(constraint, form, typed_part_definitions)
         if advisory is not None:
             ctx.diagnostics.append(advisory)
-        usage_fact = _usage_fact(constraint, form, candidate_contexts, formals_for, ctx)
+        usage_fact = _usage_fact(constraint, form, inherited[id(constraint)], formals_for, ctx)
         usages.append(usage_fact)
         usage_records.append(_ExtractedConstraintUsage(constraint, usage_fact))
 
@@ -870,22 +871,36 @@ def _owning_definition(constraint: Any) -> OwningDefinitionFact:
     raise ValueError(f"owning_definition walk fell through for {constraint!r}")
 
 
-def _inherited_into(constraint: Any, candidate_contexts: list[Any]) -> list[str]:
-    owner = getattr(constraint, "owner", None)
-    owners = [
-        name
-        for context in candidate_contexts
-        if context is not owner
-        and any(feature is constraint for feature in getattr(context, "features", ()))
-        and (name := _qualified_name(context)) is not None
-    ]
-    return sorted(owners)
+def _inheritance_index(constraints: list[Any], contexts: list[Any]) -> dict[int, list[str]]:
+    """Invert the feature scan once per extraction, preserving object identity.
+
+    The live constraints stay referenced throughout extraction. Use their Python
+    identities to match the previous `feature is constraint` check, including
+    for unnamed constraints. Count each occurrence at most once per context.
+    """
+    by_id = {id(constraint): constraint for constraint in constraints}
+    result: dict[int, list[str]] = {key: [] for key in by_id}
+    if not result:
+        return result
+    for context in contexts:
+        keys = by_id.keys() & {id(feature) for feature in getattr(context, "features", ())}
+        if not keys:
+            continue
+        name = _qualified_name(context)
+        if name is None:
+            continue
+        for key in keys:
+            if context is not getattr(by_id[key], "owner", None):
+                result[key].append(name)
+    for names in result.values():
+        names.sort()
+    return result
 
 
 def _usage_fact(
     constraint: Any,
     form: str,
-    candidate_contexts: list[Any],
+    inherited_into: list[str],
     formals_for: Callable[[Any], list[FormalFact]],
     ctx: _ExtractionContext,
 ) -> ConstraintUsageFact:
@@ -908,7 +923,7 @@ def _usage_fact(
         actuals=actuals,
         omitted_default_formals=_omitted_default_formals(constraint, actuals, formals_for),
         predicate=predicate,
-        inherited_into=_inherited_into(constraint, candidate_contexts),
+        inherited_into=inherited_into,
     )
 
 

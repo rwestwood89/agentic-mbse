@@ -1,5 +1,5 @@
 package Library {
-    import ScalarValues::*;
+    private import ScalarValues::*;
 
     calc def PowerCalc {
         in p_input : Real;

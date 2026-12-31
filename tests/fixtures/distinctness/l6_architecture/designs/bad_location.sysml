@@ -1,6 +1,6 @@
 // ADR-002 V1 VIOLATION: calc def in designs/ instead of library/
 package DesignPkg {
-    import ScalarValues::*;
+    private import ScalarValues::*;
 
     // VIOLATION: Should be in library/, not designs/
     calc def BadLocationCalc {

@@ -12,6 +12,8 @@ pip install -e .
 
 ### Validate SysML Models
 
+Level 1 reports SysIDE syntax, semantic and validation diagnostics. Use `--complete --verbose` to see every finding from every level. For a machine-readable copy add `--json-report report.json`. Level 6 warns if no file matches its design directory filter.
+
 ```bash
 agentic-mbse validate models/
 ```

@@ -152,7 +152,7 @@ def run_all_checks(
                 if verbose:
                     traceback.print_exc()
             results.append(result)
-            print_result(result)
+            print_result(result, verbose=verbose)
 
             # Fail-fast mode: stop on first failure
             if fail_fast and not result.success:

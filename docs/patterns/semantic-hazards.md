@@ -40,7 +40,7 @@ Each observation names the fixture or test that shows it.
 - **An input with an explicit redefinition gets no positional one, but still takes up its position.** This goes further than the KerML text above, which exempts only invocation expressions. With `in local redefines a = 10; in b = 3;`, `b` still lands on position 2, `Sub::b` (`tests/fixtures/positional_binding/native_values/sub_rename.sysml`; `tests/learning/test_syside_input_redefinition.py`).
 - **Mixing spellings leaves a parameter unbound.** With `in b = 3; in :>> a = 10;`, both inputs land on `Sub::a`, nothing binds `Sub::b`, and native evaluation gives no value at all (`tests/fixtures/positional_binding/native_values/sub_mixed.sysml`, `tests/fixtures/positional_binding/spelling/mixed_spelling.sysml`).
 - **A parameterless subdefinition passes positions through.** With `calc def Sub3 :> Sub;` and a usage typed by `Sub3` with reversed inputs, the inputs land on `Sub::a` and `Sub::b` as if the usage were typed by `Sub` (`tests/fixtures/positional_binding/prototype/inherit_def_no_params_usage_reversed.sysml`).
-- **An `out` parameter counts.** In `calc def O { out o : Real; in a : Real; in b : Real; }`, a usage's first input lands on `O::o`. SysIDE then reports `redefinition-direction-conformance`, but that diagnostic is not a parser error, so `validate` level 1 passes the model; level 2 reports it as two positional findings (`tests/fixtures/positional_binding/l1/out_before_in.sysml`, `.project/completed/20261018_positional-binding-check/evidence/phase1-fixture-truth.md`).
+- **An `out` parameter counts.** In `calc def O { out o : Real; in a : Real; in b : Real; }`, the first input lands on `O::o`. Level 1 reports SysIDE’s `redefinition-direction-conformance`. Run with `--complete` to see both Level 2 positional errors too. See `tests/fixtures/positional_binding/l1/out_before_in.sysml`.
 - **Subject, actor and stakeholder count toward positions.** In a requirement or case, a usage that leaves out the subject puts its first ordinary input on the subject slot, and SysIDE reports a subject-position error. The same holds for actors and stakeholders (`tests/fixtures/positional_binding/requirements/`).
 - **A multiply-typed input lands on one parameter per type** (`tests/fixtures/positional_binding/prototype/multiple_types.sysml`).
 - **Constraints behave the same way.** Constraint usages, `assert constraint` and constraints nested in requirements bind their inputs by position (`tests/fixtures/positional_binding/prototype/constraint_reversed.sysml`, `tests/fixtures/positional_binding/prototype/assert_constraint_reversed.sysml`, `tests/fixtures/positional_binding/requirements/requirement_nested_constraint_reversed.sysml`).
@@ -59,7 +59,7 @@ Pick the definition's parameter you mean, then use one of these:
 - **Write the inputs in definition order**, with the definition's parameter names.
 - **Rename deliberately** with `redefines`, when the usage needs its own name for a parameter.
 
-<!-- @tool-example defect="UNBOUND_INPUT" -->
+<!-- @tool-example -->
 <!-- @positional-example expect="none" -->
 ```sysml
 calc def Sub { in a : Real; in b : Real; return r : Real = a - b; }
@@ -89,7 +89,7 @@ Renaming to avoid a self-binding (see `docs/patterns/plant-idiom.md`, "Binding a
 | `L2_POSITIONAL_PIN_LIST_INVALID` | ERROR | The pin list cannot be read or breaks its format. The check runs as if there were no list. Fails L2. |
 | `L2_CHECK_UNVERIFIABLE` | ERROR, `reason_code` `POSITIONAL_<cause>` | An owner or input could not be inspected, for example because its type did not resolve. Fails L2. Never reads as clean. |
 
-Not flagged: an input bound by name (`:>>`) or renamed with `redefines`; an input with no name; new inputs that do not land on a definition parameter; subject, actor and stakeholder inputs themselves (SysIDE checks their position, but `validate` does not currently report that SysIDE diagnostic; backlog `VALIDATE-SEMA-DIAGNOSTICS`). Level 2's metrics print the number of inputs inspected and the count of each outcome.
+Not flagged: an input bound by name (`:>>`) or renamed with `redefines`; an input with no name; new inputs that do not land on a definition parameter; subject, actor and stakeholder inputs themselves (Level 1 reports SysIDE diagnostics for these positions). Level 2's metrics print the number of inputs inspected and the count of each outcome.
 
 **Limits.**
 

@@ -10,12 +10,16 @@ Implements validation rules from ADR-002 (Calculation Architecture):
 These checks are integrated into Level 6 architecture validation.
 """
 
+import math
 from collections.abc import Callable
 from typing import Any, TypeVar
 
 from agentic_mbse.errors import SemanticEvidenceError
 from agentic_mbse.sysml.expression import (
+    Unextractable,
+    UnextractableValueError,
     design_reference_uses,
+    evaluate_numeric_expression,
     extract_operators,
     traverse_expression,
 )
@@ -166,7 +170,9 @@ def check_supported_operators(model: Any) -> list[ValidationIssue]:
             # calculations belong. The `library/` path skip below misses flat-layout
             # calc defs (no `library/` dir), so key off the owner type, not the path.
             owner = getattr(attr, "owner", None)
-            if owner is not None and SysideAdapter.is_instance(owner, "CalculationDefinition"):
+            if owner is not None and (
+                _is_calc_usage(owner) or SysideAdapter.is_instance(owner, "CalculationDefinition")
+            ):
                 continue
 
             # Only check design files (not library calc defs)
@@ -195,7 +201,8 @@ def check_supported_operators(model: Any) -> list[ValidationIssue]:
 
             # Check for unsupported operators
             for op in operators:
-                if op not in SUPPORTED_OPERATORS:
+                # A chain is a reference. V2 handles cross-part arithmetic.
+                if op != "." and op not in SUPPORTED_OPERATORS:
                     attr_name = get_qualified_name(attr)
                     location = get_element_location(attr)
 
@@ -310,45 +317,6 @@ def reference_is_dynamic(use: ReferenceUse) -> bool:
     and never flattened into an exact path or an empty reference list.
     """
     return isinstance(use, (ExactReferenceUse, IndexedReferenceUse))
-
-
-def _is_calc_output_reference(
-    use: ExactReferenceUse,
-    calc_def_qualified_names: set[str],
-) -> bool:
-    """
-    Check if ref points to a calc output using semantic evidence only.
-
-    A known calculation-definition qualified name is positive evidence.  Otherwise the
-    mapped owner metatype captured at the evidence boundary decides.  URL spellings and
-    runtime Python class names have no classification force.  Missing evidence fails
-    closed so it cannot exempt a dynamic reference from V2.
-
-    Args:
-        use: one ExactReferenceUse from design_reference_uses()
-        calc_def_qualified_names: Set of calc def qualified names for pattern matching
-
-    Returns:
-        True if the evidence identifies a calculation output; False otherwise.
-    """
-    leaf = use.path.leaf
-
-    # Qualified-name identity against the model's known calculation definitions.
-    if leaf.qualified_name and "::" in leaf.qualified_name:
-        parts = leaf.qualified_name.split("::")
-        if len(parts) >= 2:
-            # Check if parent path matches a calc def
-            parent_path = "::".join(parts[:-1])
-            if parent_path in calc_def_qualified_names:
-                return True
-
-    # Mapped owner-metatype evidence captured while the live element was available.
-    if leaf.owner_is_calculation_definition:
-        return True
-    if leaf.owner_is_part:
-        return False
-
-    return False
 
 
 def _is_part_usage(element: Any) -> bool:
@@ -513,6 +481,48 @@ def _is_supported_formula(attr: Any, uses: tuple[ExactReferenceUse, ...]) -> boo
         if attr_qn and ref_qn == attr_qn:
             return False
     return True
+
+
+def is_complete_formula(attr: Any, expr: Any) -> bool:
+    """Admit arithmetic only over assigned, directly owned sibling attributes.
+
+    V2 checks placement. Completeness also needs a value at every referenced
+    sibling and exact owner identity. No empty reference set, unresolved
+    index or foreign descendant can exempt a failed static evaluation.
+    """
+    try:
+        uses = design_reference_uses(expr)
+        exact = tuple(use for use in uses if isinstance(use, ExactReferenceUse))
+        if not exact or len(exact) != len(uses) or not _is_supported_formula(attr, exact):
+            return False
+        owner = attr.owner
+        if not (_is_part_usage(owner) or SysideAdapter.is_instance(owner, "PartDefinition")):
+            return False
+        visiting = {SysideAdapter.element_id(attr)}
+        values = {}
+
+        def resolve(reference: Any) -> float:
+            target = resolved_referent(reference)
+            if (
+                not SysideAdapter.is_instance(reference, "FeatureReferenceExpression")
+                or not SysideAdapter.is_instance(target, "AttributeUsage")
+                or target.owner is not owner
+            ):
+                raise UnextractableValueError("Expected a directly owned sibling attribute")
+            key = SysideAdapter.element_id(target)
+            if key in visiting:
+                raise UnextractableValueError("Circular sibling formula")
+            if key not in values:
+                visiting.add(key)
+                values[key] = evaluate_numeric_expression(target.feature_value_expression, resolve)
+                visiting.remove(key)
+            return values[key]
+
+        return not _contains_feature_chain(expr) and math.isfinite(
+            evaluate_numeric_expression(expr, resolve)
+        )
+    except (Unextractable, SemanticEvidenceError, _WalkerDeclinedError):
+        return False
 
 
 def check_static_expressions(model: Any) -> list[ValidationIssue]:

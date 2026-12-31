@@ -154,8 +154,7 @@ package MyDesign {
 
 A design attribute may reference **same-part siblings** inline — `attribute area : Real =
 length * width` is a supported inline FORMULA, fine for simple arithmetic. What still fails
-is computing on a calc output, referencing the attribute itself, or reaching through a dotted
-path.
+is computing on a calc output, referencing the attribute itself, or doing arithmetic on a dotted path. A bare alias such as `= subsystem.rotor.power` passes Level 6 when `subsystem` is a sibling part.
 
 ### Don't: Compute on a calc output or reach outside the part
 
@@ -163,9 +162,9 @@ path.
 // BAD: arithmetic on a calc output in a design attribute
 attribute adjusted : Real = power_calc.power * 0.95;  // VIOLATION!
 
-// BAD: self-reference / dotted path
+// BAD: self-reference or arithmetic across parts
 attribute total : Real = total + 1.0;                 // VIOLATION!
-attribute p : Real = subsystem.rotor.power;           // VIOLATION!
+attribute p : Real = subsystem.rotor.power * 2.0;           // VIOLATION!
 ```
 
 ### Do: Use calc def with EXPOSE
@@ -346,7 +345,7 @@ Model Review Checklist:
 - [ ] All definitions have doc comments
 - [ ] Naming conventions followed
 - [ ] No calc defs in design files
-- [ ] No calc-output arithmetic, self-references, or dotted paths in design attributes (inline FORMULA over same-part siblings is OK)
+- [ ] No calc-output arithmetic, self-references, or arithmetic across parts in design attributes (inline FORMULA over same-part siblings is OK)
 - [ ] Units specified on all physical quantities
 - [ ] Constraints have assert/require prefix
 - [ ] Package names unique across files

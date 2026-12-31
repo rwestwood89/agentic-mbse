@@ -10,6 +10,7 @@ package plant {
         calc t : Total2 { in x1 = a; in x2 = b; }
         attribute exposed = t.r;
         attribute scaled : Real = a * 2.0;
+        attribute invalid : Real = 1.0 / 0.0;
         attribute unset : Real;
     }
 

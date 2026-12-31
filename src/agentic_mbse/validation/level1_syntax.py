@@ -2,7 +2,7 @@
 """
 Level 1: Syntax Validation
 
-Validates that all SysML models parse without syntax errors using syside.
+Validates that all SysML models load without syntax, semantic or validation errors using syside.
 """
 
 import sys
@@ -65,19 +65,17 @@ def validate_syntax(models_path: str) -> QualityCheckResult:
             issues=[f"Failed to load model: {e}"],
         )
 
-    # Extract errors from diagnostics
-    # Level 1 is ONLY about syntax (parser errors), not semantic validation
     issues = []
     warnings = []
-
-    # Only check parser diagnostics for syntax errors
-    for diag in diagnostics.parser:
-        msg = f"{diag.filename}:{diag.line}:{diag.col} - {diag.message}"
-
-        if diag.severity == DiagnosticSeverity.Error:
-            issues.append(msg)
-        elif diag.severity == DiagnosticSeverity.Warning:
-            warnings.append(msg)
+    # SysIDE resolves references and checks direction after parsing. Keep the
+    # native code and phase so diagnostics remain identifiable in JSON too.
+    for phase in ("parser", "sema", "validation"):
+        for diag in getattr(diagnostics, phase):
+            msg = f"{diag.filename}:{diag.line}:{diag.col} - [{phase}/{diag.code}] {diag.message}"
+            if diag.severity == DiagnosticSeverity.Error:
+                issues.append(msg)
+            elif diag.severity == DiagnosticSeverity.Warning:
+                warnings.append(msg)
 
     success = len(issues) == 0
 
@@ -100,15 +98,13 @@ def main() -> int:
     import argparse
 
     parser = argparse.ArgumentParser(description="Level 1: Syntax Validation")
-    parser.add_argument(
-        "path", nargs="?", default="models", help="Path to models directory"
-    )
+    parser.add_argument("path", nargs="?", default="models", help="Path to models directory")
     parser.add_argument("--verbose", action="store_true", help="Verbose output")
 
     args = parser.parse_args()
 
     result = validate_syntax(args.path)
-    print_result(result)
+    print_result(result, verbose=args.verbose)
 
     return EXIT_SUCCESS if result.success else EXIT_FAILURE
 

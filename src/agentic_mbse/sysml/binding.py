@@ -67,7 +67,9 @@ def classify_binding(expr: Any) -> BindingType:
     return BindingType.REFERENCE
 
 
-def extract_bindings(calc_usage: Any) -> list[BindingInfo]:
+def extract_bindings(
+    calc_usage: Any, *, formal_inputs: list[Any] | None = None
+) -> list[BindingInfo]:
     """Extract all parameter bindings from a CalculationUsage.
 
     Analyzes a calc usage element and returns detailed binding information
@@ -75,6 +77,8 @@ def extract_bindings(calc_usage: Any) -> list[BindingInfo]:
 
     Args:
         calc_usage: CalculationUsage AST element
+        formal_inputs: If supplied, key explicit bindings by the actual formal.
+            Leave positional mismatches for the positional check.
 
     Returns:
         List of BindingInfo for each parameter in the calc usage
@@ -99,6 +103,18 @@ def extract_bindings(calc_usage: Any) -> list[BindingInfo]:
             continue
 
         param_name = getattr(member, "name", "")
+        if formal_inputs is not None:
+            explicit = [
+                edge.redefined_feature
+                for edge in getattr(member, "owned_redefinitions", ()) or ()
+                if not edge.is_implied
+            ]
+            if explicit:
+                # A local rename is not a second binding to a same-named input.
+                targets = [f for f in formal_inputs if any(f is target for target in explicit)]
+                if len(targets) != 1:
+                    continue
+                param_name = targets[0].name
         if not param_name:
             continue
 

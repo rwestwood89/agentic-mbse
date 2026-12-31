@@ -177,7 +177,7 @@ def print_header(title: str, level: int) -> None:
     print("=" * 60)
 
 
-def print_result(result: QualityCheckResult) -> None:
+def print_result(result: QualityCheckResult, *, verbose: bool = False) -> None:
     """
     Print formatted quality check result
 
@@ -191,20 +191,26 @@ def print_result(result: QualityCheckResult) -> None:
         for key, value in result.metrics.items():
             print(f"   {key}: {value}")
 
-    # Print issues (paginated)
+    if result.structured_issues:
+        from collections import Counter
+
+        counts = Counter(issue.code.value for issue in result.structured_issues)
+        print("   " + ", ".join(f"{code} × {counts[code]}" for code in sorted(counts)))
+
+    # Keep the default preview short. Verbose shows every finding.
     if result.issues:
         print(f"\n   Issues found: {len(result.issues)}")
-        for issue in result.issues[:5]:
+        for issue in result.issues[: None if verbose else 5]:
             print(f"   - {issue}")
-        if len(result.issues) > 5:
+        if not verbose and len(result.issues) > 5:
             print(f"   ... and {len(result.issues) - 5} more")
 
     # Print warnings
     if result.warnings:
         print(f"\n   Warnings: {len(result.warnings)}")
-        for warning in result.warnings[:3]:
+        for warning in result.warnings[: None if verbose else 3]:
             print(f"   ⚠️  {warning}")
-        if len(result.warnings) > 3:
+        if not verbose and len(result.warnings) > 3:
             print(f"   ... and {len(result.warnings) - 3} more")
 
 

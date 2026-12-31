@@ -581,6 +581,11 @@ def evaluate_true_static_expression(expr: Any) -> float:
         ...     MockLiteralRational(3.0), MockLiteralRational(2.0)]))
         6.0
     """
+    return evaluate_numeric_expression(expr, None)
+
+
+def evaluate_numeric_expression(expr: Any, resolve: Callable[[Any], float] | None) -> float:
+    """Evaluate the static arithmetic grammar with an optional exact reference resolver."""
     if expr is None:
         raise UnextractableTypeError("Cannot evaluate None expression")
 
@@ -595,6 +600,8 @@ def evaluate_true_static_expression(expr: Any) -> float:
 
     # Case 2: Feature reference - ERROR (model violation)
     if is_reference_type(expr):
+        if resolve is not None:
+            return resolve(expr)
         ref_name = get_reference_name(expr) or "<unknown>"
         raise UnextractableValueError(
             f"Feature reference '{ref_name}' found in static expression. "
@@ -620,12 +627,12 @@ def evaluate_true_static_expression(expr: Any) -> float:
         if operator == "[":
             # First operand is the value, second is the unit (ignore)
             if operands:
-                return evaluate_true_static_expression(operands[0])
+                return evaluate_numeric_expression(operands[0], resolve)
             raise UnextractableValueError("Unit annotation without operands")
 
         # Unary operators
         if len(operands) == 1:
-            val = evaluate_true_static_expression(operands[0])
+            val = evaluate_numeric_expression(operands[0], resolve)
             if operator == "-":
                 return -val
             if operator == "+":
@@ -634,8 +641,8 @@ def evaluate_true_static_expression(expr: Any) -> float:
 
         # Binary operators
         if len(operands) >= 2:
-            left = evaluate_true_static_expression(operands[0])
-            right = evaluate_true_static_expression(operands[1])
+            left = evaluate_numeric_expression(operands[0], resolve)
+            right = evaluate_numeric_expression(operands[1], resolve)
 
             if operator == "+":
                 return left + right

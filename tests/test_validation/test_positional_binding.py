@@ -239,13 +239,8 @@ def test_a_name_set_detector_fails_exactly_the_nine_marked_fixtures() -> None:
     assert len(wrong) == 9
 
 
-def test_out_before_in_passes_l1_and_fails_l2_on_two_positional_errors(tmp_path: Path) -> None:
-    """Current behavior the register states (`semantic-hazards.md`, "An `out` parameter counts").
-
-    The design expected `validate` to reject this model at L1 (Det-6 row, open for the owner).
-    SysIDE's direction error is in `diagnostics.validation`, which no level reads
-    (backlog VALIDATE-SEMA-DIAGNOSTICS), so L2's positional check is what catches it.
-    """
+def test_out_before_in_fails_l1_and_l2_on_two_positional_errors(tmp_path: Path) -> None:
+    """The native direction error and the two positional errors are independent."""
     source = FIX / "l1" / "out_before_in.sysml"
     _, diagnostics = SysideAdapter.load_model([source])
     assert list(diagnostics.parser) == []
@@ -257,7 +252,9 @@ def test_out_before_in_passes_l1_and_fails_l2_on_two_positional_errors(tmp_path:
     models = tmp_path / "models"
     models.mkdir()
     (models / source.name).write_text(source.read_text())
-    assert validate_syntax(str(models)).success
+    level1 = validate_syntax(str(models))
+    assert not level1.success
+    assert any("validation/redefinition-direction-conformance" in x for x in level1.issues)
     level2 = validate_structure(str(models))
     assert not level2.success
     positional = [
