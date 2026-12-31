@@ -77,6 +77,8 @@ Every entry records two SHA-256 values, and they do different jobs.
 
 They are the same number for a plain UTF-8 page or a PDF. They differ for a page served in another encoding, because the extractor writes `raw.html` re-encoded as UTF-8. Do not expect one to verify the other.
 
+For JSON, plain text and CSV the final GET media type determines the format. The registry keeps the original bytes as `raw.json`, `raw.txt` or `raw.csv`, so both hashes agree. Use that file for numeric work. The Markdown view contains the decoded data in a code block. Empty bodies, NUL bytes and malformed JSON fail extraction. Check the series units and coverage before using the values.
+
 ### Trying it without the network
 
 The URL path can be exercised offline by serving a page from your own machine. Do it in a scratch project (a directory where `agentic-mbse init` has run), so the entry does not land in a real registry. Put any article-like HTML page in a folder; the extractor drops a page it reads as boilerplate, so give it a few paragraphs of text.

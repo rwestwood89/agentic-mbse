@@ -209,6 +209,7 @@ def _print_pipeline_summary(label: str, result: PipelineResult) -> None:
 def _extract_url(url: str, args: argparse.Namespace) -> int:
     """Handle a single URL extraction."""
     from agentic_mbse.extraction.web_backend import (
+        DATA_TYPES,
         check_web_deps,
         classify_url,
         extract_web_content,
@@ -228,7 +229,7 @@ def _extract_url(url: str, args: argparse.Namespace) -> int:
         # Download PDF to temp file, run through PDF pipeline
         return _extract_pdf_url(url, args)
 
-    if url_type not in ("html",):
+    if url_type != "html" and url_type not in DATA_TYPES:
         print(f"Error: unsupported content type '{url_type}' for {url}")
         return EXIT_FAILURE
 

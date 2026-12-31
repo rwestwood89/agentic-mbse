@@ -3,7 +3,7 @@
 This is the one place that knows the extractor's output layout and works around
 its gaps. The source id comes from the `content_hash_sha256` frontmatter field,
 because only the extractor saw the bytes as fetched. The raw artifact is the
-staged input for a local file, and whichever of `raw.html` or `raw.pdf` the
+staged input for a local file, and the original web or data artifact the
 extractor saved for a URL.
 """
 
@@ -33,7 +33,7 @@ STAGED_INPUT_DIR = ".rawin"
 _EXTRACT_FLAGS = ("--save-source",)
 
 _FRONTMATTER_HASH_RE = re.compile(r'^content_hash_sha256: "([0-9a-f]{64})"', re.MULTILINE)
-_STORED_RAW_NAMES = ("raw.html", "raw.pdf")
+_STORED_RAW_NAMES = ("raw.html", "raw.pdf", "raw.json", "raw.txt", "raw.csv")
 
 
 @dataclass(frozen=True)
@@ -116,7 +116,7 @@ def capture(source: Source, staging: Path, *, budget: float) -> Captured | Captu
 
     raw_artifact = staged_input if staged_input is not None else _stored_raw_artifact(staging)
     if raw_artifact is None or not raw_artifact.is_file():
-        return CaptureFailure("no stored raw artifact at raw.html or raw.pdf")
+        return CaptureFailure("expected a single stored raw artifact")
 
     match = _FRONTMATTER_HASH_RE.search(extract.read_text(encoding="utf-8"))
     if match is None:
@@ -138,7 +138,7 @@ def sha256_of(path: Path) -> str:
 
 
 def _stored_raw_artifact(staging: Path) -> Path | None:
-    """The raw copy the extractor saved for a URL: the page as `raw.html`, a PDF as `raw.pdf`."""
+    """The single archived URL response, including literal API data."""
     stored = [staging / name for name in _STORED_RAW_NAMES if (staging / name).is_file()]
     return stored[0] if stored else None
 

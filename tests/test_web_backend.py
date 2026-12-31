@@ -180,9 +180,7 @@ def test_no_sanitize_flag(tmp_path):
         html = "<html><body><p>Visible</p><span style='display:none'>HIDDEN</span></body></html>"
         mock_fetch = _make_fetch_result(html=html)
         with patch("agentic_mbse.extraction.web_backend.fetch_url", return_value=mock_fetch):
-            extract_web_content(
-                "https://example.com/article", output_dir=tmp_path, sanitize=False
-            )
+            extract_web_content("https://example.com/article", output_dir=tmp_path, sanitize=False)
         assert call_count == 0, "strip_hidden_content should not be called when sanitize=False"
     finally:
         san_mod.strip_hidden_content = original_fn
@@ -337,8 +335,8 @@ def test_bare_fetch_failure_falls_back_to_requested(tmp_path):
 
     assert result.success
     assert seen == [
-        "https://arxiv.org/html/2401.00001",       # bare first (fails)
-        "https://arxiv.org/html/2401.00001v1",     # requested fallback
+        "https://arxiv.org/html/2401.00001",  # bare first (fails)
+        "https://arxiv.org/html/2401.00001v1",  # requested fallback
     ]
 
 
@@ -559,9 +557,7 @@ def test_arxiv_images_resolve_against_normalized_serving_url(tmp_path):
             "agentic_mbse.extraction.web_backend.convert_article",
             return_value="# Paper\n\n![f](2610.14224v1/components.png)\n\n" + "text " * 40,
         ),
-        patch(
-            "agentic_mbse.extraction.web_backend.fetch_image", side_effect=serve_figure
-        ) as fetch,
+        patch("agentic_mbse.extraction.web_backend.fetch_image", side_effect=serve_figure) as fetch,
     ):
         result = extract_web_content("https://arxiv.org/html/2610.14224v1", output_dir=tmp_path)
 
@@ -623,3 +619,39 @@ def test_metrics_describe_the_markdown_written_after_image_saving(tmp_path, no_f
     assert "data:" not in written
     assert result.image_count == 1
     assert metrics["char_count"] == result.char_count == len(written_body)
+
+
+@pytest.mark.parametrize(
+    "kind,raw",
+    [
+        ("application/json", b'{"x":NaN}'),
+        ("application/json", b"bad"),
+        ("text/plain", b"\x00\x01"),
+        ("text/csv", b""),
+        ("text/plain", b"\xff"),
+    ],
+)
+def test_invalid_data_leaves_no_document(tmp_path, kind, raw):
+    response = FetchResult(content=raw, final_url="https://example.com/series", content_type=kind)
+    with patch("agentic_mbse.extraction.web_backend.fetch_url", return_value=response):
+        result = extract_web_content(response.final_url, output_dir=tmp_path, save_source=True)
+    assert not result.success
+    assert not list(tmp_path.iterdir())
+
+
+def test_csv_is_literal_and_preserves_raw_encoding(tmp_path):
+    data = "température,puissance\r\n17,450\r\n".encode("latin1")
+    response = FetchResult(
+        content=data,
+        final_url="https://example.com/hourly",
+        content_type="text/csv",
+        encoding="latin1",
+    )
+    with patch("agentic_mbse.extraction.web_backend.fetch_url", return_value=response):
+        result = extract_web_content(
+            response.final_url, output_dir=tmp_path, save_source=True, no_frontmatter=True
+        )
+    assert result.success
+    assert result.backend_used == "literal-data"
+    assert result.markdown_path.read_text().startswith("```csv\ntempérature,puissance")
+    assert (tmp_path / "raw.csv").read_bytes() == data

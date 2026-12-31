@@ -283,3 +283,17 @@ def test_a_pdf_url_registers_with_raw_pdf_and_url_provenance(
         == hashlib.sha256((result.path / "raw.pdf").read_bytes()).hexdigest()
     )
     assert (result.path / "output.md").is_file()
+
+
+@pytest.mark.parametrize("extension", ["txt", "json"])
+def test_register_machine_readable_series(local_site, knowledge_tree, extension):
+    name = f"series.{extension}"
+    result = _register(local_site, knowledge_tree, page=name)
+    assert result.outcome == "registered", result.reason
+    served = local_site.fetched_bytes(name)
+    assert (result.path / f"raw.{extension}").read_bytes() == served
+    row = _only_row(knowledge_tree)
+    assert row["source_id"] == row["raw_artifact_sha256"] == hashlib.sha256(served).hexdigest()
+    document = (result.path / "output.md").read_text()
+    assert served.decode() in document
+    assert "````" in document
