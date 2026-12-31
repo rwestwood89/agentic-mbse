@@ -177,6 +177,12 @@ class SysideAdapter:
     _type_map: dict[str, type] | None = None
     _type_names = frozenset(
         {
+            "ActionUsage",
+            "ActionDefinition",
+            "StateUsage",
+            "StateDefinition",
+            "BindingConnector",
+            "BindingConnectorAsUsage",
             "AssertConstraintUsage",
             "AttributeUsage",
             "CalculationDefinition",
@@ -227,6 +233,12 @@ class SysideAdapter:
             syside = get_syside()
             cls._type_map = {
                 # Core definitions and usages
+                "ActionUsage": syside.ActionUsage,
+                "ActionDefinition": syside.ActionDefinition,
+                "StateUsage": syside.StateUsage,
+                "StateDefinition": syside.StateDefinition,
+                "BindingConnector": syside.BindingConnector,
+                "BindingConnectorAsUsage": syside.BindingConnectorAsUsage,
                 "CalculationDefinition": syside.CalculationDefinition,
                 "CalculationUsage": syside.CalculationUsage,
                 "Feature": syside.Feature,

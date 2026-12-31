@@ -4,6 +4,8 @@ Updated 31 December 2026.
 
 ## Shipped
 
+- The SysIDE adapter exposes explicit binding connectors, states and actions. With SysIDE 0.8.4, querying BindingConnector including subtypes missed both modeled SysML bindings in a two-connector probe. Query BindingConnectorAsUsage separately. The live regression in tests/test_adapter.py checks the binding ends and distinguishes an ordinary calculation from a state and action.
+
 - [Validator results](research/20261231-validator-correctness.md) cover native diagnostics, renamed inputs, sibling arithmetic, the file filter and reporting. Complete fusion-tea validation took 7.239 seconds after indexing inherited constraints, down from 213.457. All 345 constraint records matched byte for byte. Fusion-tea retains 659 findings. The dc3 baseline passed every level.
 
 - The reference walk admits only the pinned RealFunctions declarations for sqrt, floor, min and max at their scalar arities. Only NumericalFunctions::sum expands collections. This enables the paired sysml-codegen scalar renderers. The constraint profile remains separate. SysIDE 0.8.4 reported max as unavailable for native model evaluation in a live probe. Use arithmetic where native parity is required. The unpaid suite passed 3,593 tests, with 65 skips, one expected failure and 17 deselections.
