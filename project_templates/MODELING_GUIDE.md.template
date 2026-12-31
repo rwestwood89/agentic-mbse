@@ -106,7 +106,7 @@ part def Pack {
 part cells : Cell[0..*];
 ```
 
-Give the count attribute a fixed value (`= 3`) when it never changes. To vary it, give the base a default (`attribute cell_count : Integer default 2;`) and override it in a specializing part def with the `attribute` keyword: `attribute :>> cell_count = 3;` (or `default 3`) builds three parts. Two overrides build the default count (two parts) and nothing warns you: one written without the keyword (`:>> cell_count = 3;`), and any override in a part usage. A base written with `= 2` cannot be overridden at all; the parser refuses the override.
+Give the count attribute a fixed value (`= 3`) when it never changes. To vary it, declare `attribute cell_count : Integer default 2;` on the owning definition. Both a usage and a specializing definition can write `:>> cell_count = 3;` with or without the `attribute` keyword. An outer part can write `:>> pack.cell_count = 3;`. All three build three parts. The generator refuses competing overrides when neither takes precedence. The parser refuses an override of a fixed `= 2`.
 
 **3. A calculation input receives one value.** Do not pass a calculation a sequence of values: not a feature that spans several parts (`cells.capacity` when there are three cells), not a list-valued attribute (`Real[3] = (1.0, 2.0, 3.0)`), and not a tuple (`(a, b)`). To work over many parts, total them on the part with `sum(cells.capacity)` and pass the total in. Write the total on a `part def` in `library/`; in a `designs/` attribute, validate level 6 rejects the call and the dotted path. A list-valued attribute is refused even when no calculation reads it, so do not declare one at all.
 
@@ -230,9 +230,9 @@ calc my_calc { in value = other_part.exposed_attr; }
 - owner-qualified → anchors to the exact feature owned by the named usage.
 > [patterns/plant-idiom.md] - "Binding a modelled value into a calculation" is the authoritative rule
 
-**Calculation input order:** an input without `:>>` or `redefines` binds to the definition's parameter at the same position, not by name, so correctly named inputs written out of order swap silently. Bind by name (`in :>> radius_in = radius;`) or keep the definition's order; rename on purpose with `redefines`. Validate level 2 reports it as `L2_POSITIONAL_BINDING`.
+**Calculation input order.** An input without `:>>` or `redefines` binds to the parameter at the same position. If the names differ, validation reports `L2_POSITIONAL_BINDING` and generation refuses with `SI_BINDING_AMBIGUOUS`. Use `in :>> radius_in = radius;` to bind by name, or keep the definition’s names and order. For an intentional rename write `in r redefines radius_in = radius;`. Bind each parameter once.
 
-**Value overrides:** `:>> x = v`, `attribute :>> x = v` and `redefines x = v` give the same value, in a part usage or a specializing part def, with a literal or an expression on the right. Give the base `default v` or no value; a base written `= v` cannot be overridden (the parser refuses). A dotted override (`:>> inner.x = …`) keeps only a plain literal: an expression, or even `-5.0`, is ignored and the generated package uses the base value, with no warning. For anything other than a plain literal, use the block form, `part :>> inner { :>> x = q * 2.0; }`. Part counts follow different rules (see part multiplicities above).
+**Value overrides:** `:>> x = v`, `attribute :>> x = v` and `redefines x = v` give the same value, in a part usage or a specializing part def, with a literal or an expression on the right. Give the base `default v` or no value; a base written `= v` cannot be overridden (the parser refuses). A dotted override such as `:>> inner.x = q * 2.0;` reads `q` in the part that writes the override. The block form `part :>> inner { :>> x = q * 2.0; }` uses `inner.q` when it exists. Both accept expressions and negative numbers. Competing overrides without an order of precedence are refused. The same rules apply to counts.
 > [patterns/semantic-hazards.md#positional-input-binding]
 
 **Semantic operators** (`=` vs `default :=` vs `:>>`):

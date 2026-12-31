@@ -45,18 +45,11 @@ Each observation names the fixture or test that shows it.
 - **A multiply-typed input lands on one parameter per type** (`tests/fixtures/positional_binding/prototype/multiple_types.sysml`).
 - **Constraints behave the same way.** Constraint usages, `assert constraint` and constraints nested in requirements bind their inputs by position (`tests/fixtures/positional_binding/prototype/constraint_reversed.sysml`, `tests/fixtures/positional_binding/prototype/assert_constraint_reversed.sysml`, `tests/fixtures/positional_binding/requirements/requirement_nested_constraint_reversed.sysml`).
 
-### The two execution routes disagree, for calculation usages
+### Generation checks the resolved parameter
 
-For the reversed calculation usage, native SysIDE evaluation and generated execution give different answers:
+The reversed example evaluates to −7 in SysIDE 0.8.4. From sysml-codegen `aaab825d`, a positional name mismatch stops generation with `SI_BINDING_AMBIGUOUS`. The diagnostic identifies the parameter SysIDE selected. The generator also refuses two inputs bound to the same parameter, including a collision between an explicit and a positional binding. Use `redefines` to rename a parameter deliberately.
 
-| Fixture | Native SysIDE 0.8.4 | Generated, sysml-codegen `b5663c07` + TEAx `8d877460` |
-|---|---|---|
-| `tests/fixtures/positional_binding/native_values/gen_byname/` (inputs by name) | 7 | 7 |
-| `tests/fixtures/positional_binding/native_values/gen_reversed/` (inputs reversed, unprefixed) | -7 | 7 |
-
-The generator wires each input to the parameter with the same declared name, so the generated route gives the intended 7 while the native model says -7. Consequence: a passing generated run says nothing about whether the native model is correct. Generated-side log: `.project/completed/20261018_positional-binding-check/evidence/cross-route/eval_generated.log`.
-
-This divergence is claimed for calculation usages only. Constraint usages were not run through both routes, and sysml-codegen's own fixture notes say constraint actuals bind positionally there too (`sysml-codegen@b5663c07:tests/fixtures/modeled_default_fidelity/PROVENANCE.md`, "Authoring note"), so the routes may agree for constraints.
+For comparison, sysml-codegen `b5663c07` with TEAx `8d877460` wired the reversed example by name and returned 7. In `tests/fixtures/positional_binding/native_values/`, `gen_reversed/` demonstrates the risk and `gen_byname/` gives 7 on both routes. This comparison covers calculation usages.
 
 ### How to write it safely
 

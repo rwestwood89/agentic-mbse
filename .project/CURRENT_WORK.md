@@ -1,8 +1,10 @@
 # Current Work
 
-Updated 30 December 2026 against main `b719f14d`.
+Updated 31 December 2026.
 
 ## Shipped
+
+- Updated calculation binding, count overrides, dotted expressions and explicit membership guidance for sysml-codegen 88201310. Use explicit named redefinitions when parameter order differs. Two script tests now locate this checkout. The development group includes Pillow for equation tests. With local Pandoc, 3,584 tests passed, 65 skipped, one expected failure and 17 deselected. Excluded corpus and slow tests.
 
 - PR #36 (`4e734845`) merged validation and guidance. The validator emits `validate-report/v3`. [ADR 0006](adr/0006-each-check-lives-in-one-repo.md) assigns generator acceptance to sysml-codegen. Its guidance changes landed at `a3429411`.
 - PR #37 (`eecfac3f`) clarified value overrides. PR #38 (`b719f14d`) updated rollups and named members. The [rollup audit](active/rollup-guidance/audit.md) still says Needs Work. Later fixes include `a2808cb9`, `9e30a53c` and `0e5441e1`. Keep the record active pending a passing review or a separate close decision.

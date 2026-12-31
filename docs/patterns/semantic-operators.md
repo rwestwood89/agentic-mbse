@@ -132,7 +132,7 @@ part system {
 }
 ```
 
-### Value-carrying redefinition: any form works, except dotted expressions
+### Value-carrying redefinition
 
 The five ways to redefine a feature with a value give the same generated value: `:>> x = v`, `attribute :>> x = v`, `redefines x = v`, `attribute redefines x = v` and `:>> x default v`. That holds in a part usage and in a specializing part def, through two levels, for a literal or an expression on the right:
 
@@ -145,18 +145,9 @@ part variant : 'Base Plant' {
 
 The base must give the value with `default` or not at all. A base written `= v` (or `:= v`) cannot be overridden: the parser refuses the redefinition.
 
-**A dotted override keeps only a plain literal.** `:>> nested.gain = 3.0` is kept. `:>> nested.gain = other * 3.0`, or `= -3.0` (a negative number is an operator, not a literal), is ignored: the generated package uses the base value, and nothing warns you. Use the block form instead, which keeps any right-hand side:
+A dotted override such as `:>> inner.x = q * 2.0;` reads `q` in the part that writes the override. The block form `part :>> inner { :>> x = q * 2.0; }` uses `inner.q` when it exists. Both accept expressions and negative numbers. Competing overrides without an order of precedence are refused. The same rules apply to counts.
 
-```sysml
-part variant : 'Base Plant' {
-    :>> nested.gain = 3.0;                          // kept
-    part :>> nested { :>> gain = other * 3.0; }     // kept
-}
-```
-
-Part counts follow different rules: only an `attribute :>>` override in a specializing part def changes a count (MODELING_GUIDE.md, part multiplicities).
-
-Evidence: probes against sysml-codegen `a3429411` on 2026-10-24, in agentic-mbse `.project/execution/evidence/redef-forms-20261024/`. The older advice to use only the bare form described the generator before its August 2026 rewrite.
+The `d_shadow_dotted` and `d_shadow_block` fixtures in sysml-codegen `tests/fixtures/dotted_override/` demonstrate this difference. The dotted form reads the outer value and produces 16. The block reads the nested value and produces 200. See the execution tests in `tests/execution/test_dotted_override_teax.py` at the integration of `aaab825d`.
 
 ### Redefinition precedence
 

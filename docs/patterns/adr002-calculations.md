@@ -162,7 +162,7 @@ calc usable_calc : UsableCapacity { in total_capacity_in = total_capacity; in do
 calc total_calc : TotalCapacity { in capacities = cells.capacity; }
 ```
 
-**Part multiplicities are exact.** Give a fixed count: a number (`[3]`), or an `Integer` attribute declared with a fixed value (`= 3`) in the part def that owns the parts. Not an open range like `[*]`, `[0..*]` or `[1..*]`, and not an attribute declared at package level. To vary the count, give the base a default (`attribute cell_count : Integer default 2;`) and override it in a specializing part def with the `attribute` keyword (`attribute :>> cell_count = 3;` or `default 3`): that builds three parts. An override written without the keyword (`:>> cell_count = 3;`), or any override in a part usage, builds the default count with no warning. A base written with `= 2` cannot be overridden; the parser refuses the override.
+**Part multiplicities are exact.** Give a fixed count: a number (`[3]`), or an `Integer` attribute declared with a fixed value (`= 3`) in the part def that owns the parts. Not an open range like `[*]`, `[0..*]` or `[1..*]`, and not an attribute declared at package level. To vary it, declare `attribute cell_count : Integer default 2;` on the owning definition. Both a usage and a specializing definition can write `:>> cell_count = 3;` with or without the `attribute` keyword. An outer part can write `:>> pack.cell_count = 3;`. All three build three parts. The generator refuses competing overrides when neither takes precedence. The parser refuses an override of a fixed `= 2`.
 
 ```sysml
 part cells : Cell[3];       // Correct: exactly three
@@ -321,6 +321,7 @@ part rack : Rack;
 
 The generator refuses, by name, the shapes it cannot count exactly:
 
+- a written membership list (`part :>> servers = (a, b);`) unless every entry already subsets that collection, each member appears exactly once and no unnamed copies remain (`elaboration_membership_list_unread`)
 - more named members than the collection's count;
 - a count on a named member other than `[1]`;
 - a subset of a named member;
