@@ -201,18 +201,18 @@ part def 'Assembly' {
 ```
 
 ```sysml
-// Incorrect for generated code: the design's count is ignored
+// The usage overrides the count
 part def 'Assembly' {
     attribute child_count : Integer default := 2;
     part child : 'Child Component' [child_count];
 }
 
 part my_assembly : 'Assembly' {
-    :>> child_count = 3;  // parses, but the generator still builds 2 children
+    :>> child_count = 3;  // builds 3 children
 }
 ```
 
-The second form parses and the generator builds it, but it builds the default count (two) and ignores the redefinition, with no warning. To vary the count, override it in a specializing part def with the `attribute` keyword (`attribute :>> child_count = 3;`), which builds three; without the keyword it also builds the default. An attribute declared at package level (`[N]` with `N` outside the part def) is refused.
+The usage sets the count to three. A specializing definition can also override it with or without the `attribute` keyword. The generator refuses a count declared outside the owning definition at package level.
 
 ---
 

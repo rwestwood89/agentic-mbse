@@ -1,6 +1,8 @@
 """Tests for agentic_mbse.extraction.index — Phase 5."""
 
 import subprocess
+import sys
+from pathlib import Path
 
 from agentic_mbse.extraction.index import (
     Section,
@@ -96,7 +98,9 @@ class TestParseSections:
         assert sections[1].title == "Methods"
 
     def test_unnumbered_with_subsections(self):
-        content = "## Introduction\nText\n### Background\nText\n### Prior Work\nText\n## Results\nText"
+        content = (
+            "## Introduction\nText\n### Background\nText\n### Prior Work\nText\n## Results\nText"
+        )
         sections = parse_sections(content, max_depth=3)
         assert len(sections) == 4
         assert sections[0].section_num == "1"
@@ -349,20 +353,20 @@ class TestReadSection:
 class TestScriptBackwardCompat:
     def test_generate_index_script_runs(self):
         result = subprocess.run(
-            ["python", "scripts/generate_index.py", "--help"],
+            [sys.executable, "scripts/generate_index.py", "--help"],
             capture_output=True,
             text=True,
-            cwd="/home/reid/1cfe/agentic-mbse",
+            cwd=Path(__file__).resolve().parents[1],
         )
         assert result.returncode == 0
         assert "INDEX.md" in result.stdout or "index" in result.stdout.lower()
 
     def test_read_section_script_runs(self):
         result = subprocess.run(
-            ["python", "scripts/read_section.py", "--help"],
+            [sys.executable, "scripts/read_section.py", "--help"],
             capture_output=True,
             text=True,
-            cwd="/home/reid/1cfe/agentic-mbse",
+            cwd=Path(__file__).resolve().parents[1],
         )
         assert result.returncode == 0
         assert "section" in result.stdout.lower()
