@@ -134,7 +134,7 @@ def check_unbound_inputs(model: Any) -> list[ValidationIssue]:
                 continue
 
             input_features = _extract_input_features(calc_def)
-            bindings = extract_bindings(calc_usage)
+            bindings = extract_bindings(calc_usage, formal_inputs=input_features)
 
             # Build lookup for bindings by param name
             binding_map = {b.param_name: b for b in bindings}

@@ -24,9 +24,9 @@ Prioritized list of epics and features.
 | `L6-LIBRARY-ALIAS-SOURCE` | [AGENT] Filed 2026-10-04 at `L6-EXPOSE-CONSISTENCY` close; recorded limitation, not a regression | An EXPOSE alias to an attribute of a part typed by a `library/` part definition passes Level 6 even when that source value is unset, because completeness path-filters the source declaration and skips the alias ([audit](../completed/20261004_l6-expose-consistency/audit.md) advisory; design R4/B4). How required values on referenced library parts get verified is undecided |
 | `NATIVE-DISTRIBUTION-RECONCILIATION` | Closed 2026-10-09 as Item 1 of `WRAP-SPLIT`, merged in #18 | [Distribution spec](../completed/20261009_native-skill-distribution/spec.md); [epic](epic_wrap-split.md) |
 | `CMDREF-001` | [INHERITED: epic_command-refresh.md] P2 draft; scope reconciliation needed | September simplification overlaps this July proposal; inspect remaining objectives before decomposition |
-| `VALIDATE-SUMP-PUMP-NONDETERMINISM` | [AGENT] Filed 2026-10-18 at `EXEC-SUBSET-CONTRACT` Item 1 close (R3 approved by owner); predates Item 1 | `agentic-mbse validate tests/fixtures/sump_pump` output varies run to run at both the base and final revisions: the directory loads three variants of the same packages. Item 3 Phase 1 (2026-10-18) adds: L6's `pump_fit` ERROR appears on 5–10 of 10 fresh loads, and L2 and L4 results also vary, because the three copies (`right/`, `seed/`, `wrong/`) declare the same `Drainage` and `Station` packages and `import Drainage::*` becomes ambiguous; each subfolder alone is stable (`completed/20261020_l6-subset-profile/evidence/session-check.md`). Test-fixture hygiene, outside the epic ([evidence](../completed/20261018_exec-subset-profile/evidence/validate-diff.md)) |
-| `VALIDATE-SEMA-DIAGNOSTICS` | [AGENT] Filed 2026-10-18 from `EXEC-SUBSET-CONTRACT` Item 4 design review (M1, M4); priority not assigned | No validation level reports SysIDE semantic or validation diagnostics (`diagnostics.sema`, `diagnostics.validation`): L1 reads only parser diagnostics. Item 4 Phase 1 found `validate --level=1` passes a model SysIDE rejects with `redefinition-direction-conformance` (in `diagnostics.validation`), so `reference-error` (unresolved types, e.g. `No Type named 'Sbu' found.`) and errors such as "Subject must be the first input parameter" pass every level. Item 4 handles only the positional consequence (placeholder typing reported as unverifiable). Evidence: `completed/20261018_positional-binding-check/learning-findings.md` (Design review questions) |
-| `CONSTRAINT-EXTRACTION-INHERITED-SCAN` | [AGENT] Filed 2026-10-18 from `EXEC-SUBSET-CONTRACT` Item 3 spike; pre-existing; priority not assigned | `_inherited_into` (`sysml/constraint_extraction.py:873-882`) scans every candidate context's full feature list per constraint: on fusion-tea `f96ad312` 345 constraints give ~34M checks and ~201 s of a ~226 s extraction. L4 and L6 already call this path today. An index from feature to owning contexts would remove it; output must stay identical (Item 2 consumes these facts). Evidence: `completed/20261020_l6-subset-profile/spikes/findings.md` |
+| `VALIDATE-SUMP-PUMP-NONDETERMINISM` | Resolved 2026-12-31 | See [validation record](../research/20261231-validator-correctness.md) for changes, measurements and controls |
+| `VALIDATE-SEMA-DIAGNOSTICS` | Resolved 2026-12-31 | See [validation record](../research/20261231-validator-correctness.md) for changes, measurements and controls |
+| `CONSTRAINT-EXTRACTION-INHERITED-SCAN` | Resolved 2026-12-31 | See [validation record](../research/20261231-validator-correctness.md) for changes, measurements and controls |
 | `L6-LEGACY-CHECKS-ON-ACCEPTED-SHAPES` | Resolved 2026-10-23 by [ADR 0006](../adr/0006-each-check-lives-in-one-repo.md): the three checks are deleted as generator copies, and the codegen citations in `adr002.py` and `level6_architecture.py` are gone. [AGENT] Filed 2026-10-18 from `EXEC-SUBSET-CONTRACT` Item 3 spike | `L6_INVALID_QUALIFIED_NAME`, `L6_INVALID_BINDING_FORMAT` and `L6_ATTR_REDEF_EXPR_DROPPED` raise errors on shapes sysml-codegen `b5663c07` accepts, so they are not generator-only. Item 3 keeps them unchanged under every target (no relaxation); decide whether each is a real native-correctness rule, a stale rule to retire, or one to reclassify. Also: 9 of 12 codegen citations in `level6_architecture.py` comments are stale (e.g. deleted `hierarchy_resolver`). Evidence: `completed/20261020_l6-subset-profile/spikes/findings.md` |
 | `C4-PLAIN-SUBTYPE-DOC-TEST` | [INHERITED: ../active/c4-plain-subtype-instantiation/spec.md] Unimplemented draft | Correct stale subtype-chain docstring and add the missing behavior test; current behavior is already deliberate |
 
@@ -430,43 +430,27 @@ expression support. PUSH-DOWN Item 4 keeps the generation path behavior-preservi
 
 ---
 
-### [DOCS-DOTTED-PATH-BOUNDARY] Guide rows call dotted paths violations that Level 6 now accepts
+### [DOCS-DOTTED-PATH-BOUNDARY] Resolved 2026-12-31
 
-**Priority**: P2
-**Status**: Filed 2026-10-04 at `L6-EXPOSE-CONSISTENCY` close
-**Source**: design-review C1; [design](../completed/20261004_l6-expose-consistency/design.md) D6 and Non-Goals; audit advisory
-
-`project_templates/MODELING_GUIDE.md.template:57`, `docs/patterns/adr002-calculations.md:44`, `docs/patterns/common-mistakes.md:166`, and the one-hop advice at `docs/patterns/plant-idiom.md:406-413` call part-headed and multi-hop dotted paths violations, while V2, codegen, `plant-idiom.md:347`, and Level 6 after design D6 accept them; recorded direction ([AGENT], D6 ratified by orchestrator 2026-10-04) is to reconcile the docs with the predicate boundary (`src/agentic_mbse/validation/adr002.py:339`), and the audit records that the three-or-more-member sibling chain rests on a scratch probe, so this item also adds a retained regression test for it.
+Document sibling aliases with multiple segments and keep a live three-member case. See the [validation record](../research/20261231-validator-correctness.md).
 
 ---
 
-### [VALIDATE-CLI-FULL-REPORT] `agentic-mbse validate` shows only five issues per level, even with `--verbose`
+### [VALIDATE-CLI-FULL-REPORT] Resolved 2026-12-31
 
-**Priority**: P2
-**Status**: Filed 2026-10-04 at `L6-EXPOSE-CONSISTENCY` close
-**Source**: [consumer validation](../completed/20261004_l6-expose-consistency/consumer-validation.md)
-
-`print_result` prints the first five issues and then "... and N more" without consulting `--verbose` (`src/agentic_mbse/validation/common.py:123`, `:140-143`); fusion-tea carried ~7,700 Level 6 issues unread for months and WI-049 built its own JSON before/after diff, so the proposed shape is a per-code summary plus a `--json` dump of structured issues.
+Verbose output lists every finding. Structured codes have counts. The existing JSON report remains complete. See the [validation record](../research/20261231-validator-correctness.md).
 
 ---
 
-### [L6-COMPLETENESS-PATH-FILTER] Completeness silently checks nothing on a model set with no `designs/` directory
+### [L6-COMPLETENESS-PATH-FILTER] Resolved 2026-12-31
 
-**Priority**: P2
-**Status**: Filed 2026-10-04 at `L6-EXPOSE-CONSISTENCY` close; pre-existing, found by the owner's fusion-tea probe
-**Source**: [consumer validation](../completed/20261004_l6-expose-consistency/consumer-validation.md)
-
-`check_design_attr_completeness` keeps its default `design_path_filter="designs"` (`src/agentic_mbse/validation/level6_architecture.py:478`, `:511`) and the CLI runner passes no filter (`src/agentic_mbse/validation/runner.py:50`), so a flat layout reports "Design attrs checked: 0" with no warning (fusion-tea `exploration/magnet_materials/input_models` and `exploration/exchanger_architecture/thermal_requirements/input_models`); proposed fix is a CLI flag for the filter or a warning when the filter matches no files.
+Warn when no input path matches the configured design directory. See the [validation record](../research/20261231-validator-correctness.md).
 
 ---
 
-### [L6-FORMULA-COMPLETENESS] Completeness rejects same-part FORMULA attributes that V2 accepts
+### [L6-FORMULA-COMPLETENESS] Resolved 2026-12-31
 
-**Priority**: P2
-**Status**: Filed 2026-10-04 at `L6-EXPOSE-CONSISTENCY` close; pre-existing
-**Source**: [design](../completed/20261004_l6-expose-consistency/design.md) Non-Goals; audit-F2 in the product-lens ledger
-
-Out of scope for `L6-EXPOSE-CONSISTENCY`: completeness still reports `L6_DESIGN_ATTR_UNEXTRACTABLE` for an inline same-part formula such as `area = length * width`, which V2 accepts as FORMULA and `tests/test_l8_extractability.py:58` currently asserts; the recorded path is a fail-closed FORMULA predicate beside `is_expose_binding` (`src/agentic_mbse/validation/adr002.py:339`) added to completeness's guard, and fusion-tea `models/` has about 12 candidate attributes (e.g. `plasma_profile::edge_density`).
+Accept evaluable arithmetic over directly owned sibling attributes. See the [validation record](../research/20261231-validator-correctness.md).
 
 ---
 
@@ -519,13 +503,9 @@ Out of scope for `L6-EXPOSE-CONSISTENCY`: completeness still reports `L6_DESIGN_
 
 ---
 
-### [L6-EXPOSE-CLEANUPS] V4/V2 duplicate reports, calc-usage binding spelling, and unused EXPOSE helpers
+### [L6-EXPOSE-CLEANUPS] Resolved 2026-12-31
 
-**Priority**: P3
-**Status**: Filed 2026-10-04 at `L6-EXPOSE-CONSISTENCY` close
-**Source**: [design](../completed/20261004_l6-expose-consistency/design.md) Non-Goals; [consumer validation](../completed/20261004_l6-expose-consistency/consumer-validation.md)
-
-Three small items left out of `L6-EXPOSE-CONSISTENCY`: V4 still reports `.` on non-EXPOSE chains that V2 already flags (85 duplicates in fusion-tea `models/`); `in attribute x = source.y` inside a calc usage still gets V4 `.` because V4 does not skip calc-usage owners while V2 and completeness do; and `_get_calc_usage_names` (`src/agentic_mbse/validation/adr002.py:260`) and `_is_calc_output_reference` (`:292`) have no production callers, though the latter is still exercised by `tests/test_validation/test_v2_false_positive.py`.
+Remove the unused output helper and duplicate dot reports. Skip calculation input bindings in the static operator check. See the [validation record](../research/20261231-validator-correctness.md).
 
 ---
 

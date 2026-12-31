@@ -1,5 +1,5 @@
 package TestDesign {
-    import ScalarValues::*;
+    private import ScalarValues::*;
     private import Library::PowerCalc;
 
     part def System {

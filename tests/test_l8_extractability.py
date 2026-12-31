@@ -44,29 +44,23 @@ class TestExtractabilityValidation:
 
     def test_valid_design_passes_extractability(self, valid_model):
         """Literal defaults (10.0, 5.0) should produce no UNEXTRACTABLE issues."""
-        issues, count = check_design_attr_completeness(
-            valid_model, design_path_filter="designs"
-        )
-        unextractable = [
-            i for i in issues if i.code == ValidationCode.L6_DESIGN_ATTR_UNEXTRACTABLE
-        ]
+        issues, count = check_design_attr_completeness(valid_model, design_path_filter="designs")
+        unextractable = [i for i in issues if i.code == ValidationCode.L6_DESIGN_ATTR_UNEXTRACTABLE]
         assert count > 0, "Expected at least one design attr to be checked"
         assert len(unextractable) == 0, (
             f"Valid literals should not produce UNEXTRACTABLE issues: {unextractable}"
         )
 
     def test_unextractable_design_produces_error(self, unextractable_model):
-        """area = length * width should produce UNEXTRACTABLE ERROR issues."""
+        """Only the definition with unset siblings lacks a complete formula."""
         issues, count = check_design_attr_completeness(
             unextractable_model, design_path_filter="designs"
         )
-        unextractable = [
-            i for i in issues if i.code == ValidationCode.L6_DESIGN_ATTR_UNEXTRACTABLE
-        ]
-        assert len(unextractable) > 0, "Expected UNEXTRACTABLE issues for area = length * width"
-        for issue in unextractable:
-            assert issue.severity == Severity.ERROR
-            assert "area" in issue.element_name.lower() or "area" in issue.message.lower()
+        unextractable = [i for i in issues if i.code == ValidationCode.L6_DESIGN_ATTR_UNEXTRACTABLE]
+        (issue,) = unextractable
+        assert issue.severity == Severity.ERROR
+        assert issue.element_name == "UnextractableDesignTest::Component::area"
+        assert count == 6
 
 
 class TestPathFilter:
@@ -91,14 +85,18 @@ class TestPathFilter:
         assert result.metrics["Design attrs checked"] > 0
         # Should be more than designs-only
         designs_result = validate_architecture(FIXTURE_DIR, design_path_filter="designs")
-        assert result.metrics["Design attrs checked"] > designs_result.metrics["Design attrs checked"]
+        assert (
+            result.metrics["Design attrs checked"] > designs_result.metrics["Design attrs checked"]
+        )
 
     def test_none_filter_checks_all_files(self):
         """filter=None should check all files regardless of directory."""
         result = validate_architecture(FIXTURE_DIR, design_path_filter=None)
         assert result.metrics["Design attrs checked"] > 0
         designs_result = validate_architecture(FIXTURE_DIR, design_path_filter="designs")
-        assert result.metrics["Design attrs checked"] > designs_result.metrics["Design attrs checked"]
+        assert (
+            result.metrics["Design attrs checked"] > designs_result.metrics["Design attrs checked"]
+        )
 
 
 class TestMetricsAndRegression:

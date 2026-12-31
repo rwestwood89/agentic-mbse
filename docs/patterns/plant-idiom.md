@@ -418,12 +418,7 @@ choice as a separate design decision, not as a calc input. Reference: `plant_val
 
 ### Keep cross-part chains shallow (D3)
 
-A cross-part reference that must resolve to a value should be **one hop**. A multi-hop dot
-chain — `station.array.derived_calc.derived_value` — truncates: extraction keeps only the
-first segment of the `source_path`, so the deep reference does not resolve to the intended
-producer. Item 5 turned the worst multi-hop case into a loud reject (D3-2) rather than a
-silent mis-wire, but the rule stands: **keep cross-part references to one hop**; surface a
-deep value through an intermediate EXPOSE attribute instead. Reference: `deep_cross_scope_probe`.
+Level 6 accepts a direct alias such as `attribute power = array.inverter.output_power` when `array` is a sibling part. A path may have more than two members. Keep arithmetic over that path in a calculation. Level 6 checks the head of the alias and its owner. Run `sysml-codegen check` on the full model to check the producer connection, especially when a producer has multiple copies. An intermediate EXPOSE attribute can make the intended connection explicit.
 
 ### Aggregation operators (Item 5)
 
@@ -448,4 +443,4 @@ two-hop shape).
 - `semantic-operators.md` — `:>` vs `:>>` vs `=`, redefinition precedence, the bare-`:>>`
   value idiom.
 - `adr002-calculations.md` — inline FORMULA vs calc def, and which derived expressions
-  (calc-output arithmetic, self-reference, dotted path) still belong in calc defs.
+  (calc-output arithmetic, self-reference, arithmetic on a dotted path) still belong in calc defs.

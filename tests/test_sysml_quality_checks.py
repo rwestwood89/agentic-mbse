@@ -30,9 +30,9 @@ def valid_sysml_file(temp_models_dir):
     """Create a valid SysML test file"""
     file_path = temp_models_dir / "library" / "test.sysml"
     file_path.write_text("""
-        import ScalarValues::*;
-        import SI::*;
-        import ISQ::*;
+        private import ScalarValues::*;
+        private import SI::*;
+        private import ISQ::*;
 
         package TestPackage {
             calc def TestCalc {
@@ -91,7 +91,7 @@ class TestLevel1Syntax:
         from agentic_mbse.validation.level1_syntax import validate_syntax
 
         result = validate_syntax(str(valid_sysml_file.parent.parent))
-        assert result.success == True
+        assert result.success is True
         assert result.level == 1
         assert len(result.issues) == 0
 
@@ -100,7 +100,7 @@ class TestLevel1Syntax:
         from agentic_mbse.validation.level1_syntax import validate_syntax
 
         result = validate_syntax(str(invalid_sysml_file.parent.parent))
-        assert result.success == False
+        assert result.success is False
         assert len(result.issues) > 0
         assert "bad.sysml" in result.issues[0]
 
@@ -111,7 +111,7 @@ class TestLevel1Syntax:
         empty_dir = temp_models_dir / "empty"
         empty_dir.mkdir()
         result = validate_syntax(str(empty_dir))
-        assert result.success == True
+        assert result.success is True
         assert len(result.warnings) > 0
 
 
@@ -191,7 +191,7 @@ class TestLevel2Structure:
         from agentic_mbse.validation.level2_structure import validate_structure
 
         result = validate_structure(str(temp_models_dir))
-        assert result.success == True
+        assert result.success is True
         assert len(result.warnings) > 0  # Should warn about no files
 
     def test_unbound_input_detected_basic(self, temp_models_dir):

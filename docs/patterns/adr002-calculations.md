@@ -41,7 +41,8 @@ This extends the Definitions vs Usages pattern:
 | **Binding reference** | Calc usage binding | N/A | N/A | `in value = system.property;` |
 | **Inline FORMULA** | `designs/` attribute | ≥1 (same-part sibling) | PASS¹ | `= radius * 2.0` |
 | **Computation on calc output** | `designs/` attribute | ≥1 (calc output) | **FAIL** | `= calc.power * 0.95` |
-| **Self / dotted reference** | `designs/` attribute | self, or a dotted path | **FAIL** | `= self.x`, `= a.b.c` |
+| **EXPOSE** | `designs/` attribute | bare path starting at a sibling part or calculation | PASS at Level 6 | `= a.b.c` |
+| **Self or cross-part arithmetic** | `designs/` attribute | self or computation across parts | **FAIL** | `= total + 1` in `total`, `= a.b.c * 2` |
 | **Sum over child parts** | `designs/` attribute | dotted path in a function call | **FAIL** | `= sum(cells.capacity)` |
 | **Sum over child parts** | `library/` part def | dotted path in `sum` | PASS (generated) | `= sum(cells.capacity)` |
 
@@ -117,7 +118,7 @@ part component {
 **What an inline FORMULA may NOT do** — these still fail and must move into a calc def:
 - compute on a calc output — `= power_calc.power * 0.95`
 - reference itself — `= area * 2` inside `area`
-- reach through a dotted path — `= subsystem.rotor.power`
+- compute across parts, e.g. `= subsystem.rotor.power * 0.95`
 
 ---
 
@@ -132,7 +133,7 @@ part component {
 - Exponentiation (`**`, `^`)
 - Functions (`sin`, `sqrt`, `abs`)
 - Conditionals (`if ... else`)
-- A reference to a calc output inside arithmetic, a self-reference, or a dotted path
+- A reference to a calc output inside arithmetic, a self-reference, or arithmetic over a dotted path
   (a plain same-part sibling reference is an inline FORMULA — allowed)
 
 ---
@@ -356,15 +357,17 @@ package MyLibrary::Analyses {
 
 ### Self-reference or dotted path in an inline FORMULA
 
-An inline FORMULA may read same-part siblings only — not itself, and not through a
-dotted path into another part.
+An inline FORMULA may read other assigned attributes of the same part. A bare path beginning at a sibling part or calculation is an EXPOSE alias, even with several segments. Level 6 checks the head and owner. Run `sysml-codegen check` to verify that the reference can be wired.
 
 ```sysml
 // WRONG: self-reference (a FORMULA may not read its own value)
 attribute total : Real = total + 1.0;
 
-// WRONG: dotted path into another part
-attribute p : Real = subsystem.rotor.power;
+// WRONG: arithmetic on a dotted path
+attribute p : Real = subsystem.rotor.power * 0.95;
+
+// OK at Level 6 when subsystem is a sibling part
+attribute shaft_power : Real = subsystem.rotor.power;
 
 // OK: same-part siblings
 attribute margin : Real = revenue - cost;
@@ -400,7 +403,7 @@ Is this expression in a design attribute?
 +-- Just exposing one calc output? -> EXPOSE pattern -> OK
 |   (e.g., = my_calc.output)
 |
-+-- Calc output in arithmetic, self-reference, or dotted path -> EXTRACT TO CALC DEF
++-- Calc output in arithmetic, self-reference, or arithmetic across parts -> EXTRACT TO CALC DEF
     (e.g., = calc.power * 0.95)
 ```
 

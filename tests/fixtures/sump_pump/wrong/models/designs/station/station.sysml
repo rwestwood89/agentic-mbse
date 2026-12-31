@@ -1,7 +1,7 @@
-package Station {
+package StationWrong {
     private import ScalarValues::Real;
     private import SI::*;
-    private import Drainage::*;
+    private import DrainageWrong::*;
 
     part station {
         doc /* Illustrative pumping station. Values are fixture inputs, not sourced data. */

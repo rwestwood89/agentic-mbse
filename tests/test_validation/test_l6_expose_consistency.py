@@ -6,8 +6,7 @@ results: design.md Appendix A and Appendix B.
 A design attribute bound directly to a sibling calc or part output
 (`attribute x : Real = my_calc.scaled;`) is an EXPOSE binding. The static-expression
 check (V2) already accepts it; the supported-operator check (V4) and the
-design-attribute completeness check must accept it too. Every non-EXPOSE
-expression keeps exactly the diagnostics it had before.
+design-attribute completeness check must accept it too. V2 reports cross-part arithmetic once. A dot is not an arithmetic operator.
 """
 
 import shutil
@@ -44,20 +43,20 @@ V4 = ValidationCode.V4_UNSUPPORTED_OPERATOR
 UNX = ValidationCode.L6_DESIGN_ATTR_UNEXTRACTABLE
 INC = ValidationCode.L6_DESIGN_ATTR_INCOMPLETE
 
-# Design Appendix B: 13 (code, element) pairs, each exactly once, before and after.
+# Design Appendix B: 10 (code, element) pairs after removing duplicate dot findings.
 D = "ExposeControlsDesign::"
 EXPECTED_CONTROLS = Counter(
-    [(code, D + "remote_reader::remote") for code in (V2, V4, UNX)]
-    + [(code, D + "item_head_reader::payload_mass") for code in (V2, V4, UNX)]
-    + [(code, D + "derived_part::derated") for code in (V2, V4, UNX)]
+    [(code, D + "remote_reader::remote") for code in (V2, UNX)]
+    + [(code, D + "item_head_reader::payload_mass") for code in (V2, UNX)]
+    + [(code, D + "derived_part::derated") for code in (V2, UNX)]
     + [(V4, D + "controls::powered"), (UNX, D + "controls::powered")]
     + [(INC, D + "controls::missing"), (UNX, D + "controls::divzero")]
 )
 
 EXPOSED = "ExposePatternTest::expose_test_part::exposed_output"
 COMBINED = "ExposePatternTest::multi_ref_test::combined"
-# `combined = calc1.output_val + calc2.output_val`: two V4 '.', one per chain operand.
-EXPECTED_COMBINED = Counter({V2: 1, V4: 2, UNX: 1})
+# `combined = calc1.output_val + calc2.output_val`: one V2 finding for both operands.
+EXPECTED_COMBINED = Counter({V2: 1, UNX: 1})
 
 
 def _assert_referent(issues):
@@ -116,7 +115,7 @@ def test_controls_keep_every_diagnostic():
     result = validate_architecture(str(CONTROLS))
     pairs = Counter((i.code, i.element_name) for i in result.structured_issues)
     assert pairs == EXPECTED_CONTROLS
-    assert len(result.issues) == 13  # also catches unstructured manifest strings
+    assert len(result.issues) == 10  # also catches unstructured manifest strings
     assert result.metrics["Design attrs checked"] == 6
     powered_v4 = [
         i

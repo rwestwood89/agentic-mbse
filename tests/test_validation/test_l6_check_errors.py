@@ -6,7 +6,7 @@ notes). Each site is forced on one real fixture model
 (`tests/fixtures/l6/check_errors/models/`): an `elements_of_type` or `is_instance` call made by
 the named function raises, or an element that function lists raises when it reads one
 attribute. Nothing else in the model changes, so the fixture's own two findings
-(`L6_DESIGN_ATTR_UNEXTRACTABLE` on `scaled`, `L6_DESIGN_ATTR_INCOMPLETE` on `unset`) show
+(`L6_DESIGN_ATTR_UNEXTRACTABLE` on `invalid`, `L6_DESIGN_ATTR_INCOMPLETE` on `unset`) show
 what a site would have reported.
 """
 

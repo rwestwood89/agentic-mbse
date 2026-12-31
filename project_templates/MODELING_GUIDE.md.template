@@ -54,7 +54,8 @@ Consumers bind to `geometry.calculated_area`, not `geometry.dimension_calc.area`
 | EXPOSE: `= my_calc.output` | OK |
 | Inline FORMULA: `= radius * 2.0` (same-part siblings) | OK for simple arithmetic |
 | Computation on calc output: `= calc.power * 0.95` | **VIOLATION** - extract to calc def |
-| Self-reference or dotted path: `= self.x`, `= a.b.c` | **VIOLATION** - extract to calc def |
+| Direct sibling part or calculation alias, e.g. `= a.b.c` with sibling part `a` | OK at Level 6. Check producer wiring separately |
+| Self-reference or arithmetic across parts, e.g. `= a.b.c * 2` | **VIOLATION** |
 
 > **Full reference**: [patterns/adr002-calculations.md] - Expression taxonomy, resolution patterns
 

@@ -1,4 +1,4 @@
-package Drainage {
+package DrainageRight {
     private import ScalarValues::Real;
 
     calc def RequiredPumpFlow {
