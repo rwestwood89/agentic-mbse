@@ -4,6 +4,8 @@ Updated 31 December 2026.
 
 ## Shipped
 
+- The reference walk admits only the pinned RealFunctions declarations for sqrt, floor, min and max at their scalar arities. Only NumericalFunctions::sum expands collections. This enables the paired sysml-codegen scalar renderers. The constraint profile remains separate. SysIDE 0.8.4 reported max as unavailable for native model evaluation in a live probe. Use arithmetic where native parity is required. The unpaid suite passed 3,593 tests, with 65 skips, one expected failure and 17 deselections.
+
 - URL extraction and research registration now preserve JSON, plain text and CSV response bytes. This lets a study pin the exact hourly input series. Two loopback registration tests cover text and JSON. The default suite passed 3,592 tests with 65 skips, one expected failure and 17 deselections. Excluded slow and corpus tests.
 
 - Updated calculation binding, count overrides, dotted expressions and explicit membership guidance for sysml-codegen 88201310. Use explicit named redefinitions when parameter order differs. Two script tests now locate this checkout. The development group includes Pillow for equation tests. With local Pandoc, 3,584 tests passed, 65 skipped, one expected failure and 17 deselected. Excluded corpus and slow tests.

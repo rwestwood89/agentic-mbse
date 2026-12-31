@@ -16,9 +16,16 @@ from agentic_mbse.sysml.invocation_allowlist import (
 SUM = UUID("6d745ea3-e265-5ddd-aa6c-b3fe29dc4272")
 
 
-def test_the_allowlist_is_exactly_standard_sum() -> None:
+def test_scalar_identity_and_arity_are_explicit() -> None:
     assert STANDARD_SUM_FUNCTION_ID == SUM
-    assert SUPPORTED_INVOCATION_IDS == frozenset({SUM})
+    from agentic_mbse.sysml.invocation_allowlist import REAL_FUNCTIONS
+
+    assert set(REAL_FUNCTIONS.values()) == {("max", 2), ("min", 2), ("sqrt", 1), ("floor", 1)}
+    assert SUPPORTED_INVOCATION_IDS == frozenset({SUM, *REAL_FUNCTIONS})
+    assert len(SUPPORTED_INVOCATION_IDS) == 5
+    for ident, (name, _) in REAL_FUNCTIONS.items():
+        assert is_supported_invocation_id(ident)
+        assert not is_supported_invocation_id(uuid5(ident, f"RealFunctions::{name}"))
     assert is_supported_invocation_id(SUM)
     assert not is_supported_invocation_id(uuid5(SUM, "NumericalFunctions::product"))
 
@@ -40,3 +47,24 @@ def test_importing_the_allowlist_pulls_in_no_parser() -> None:
         "assert not bad, bad"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_scalars_require_arity_and_never_expand_collections() -> None:
+    from types import SimpleNamespace
+
+    import pytest
+
+    from agentic_mbse.errors import SemanticEvidenceError
+    from agentic_mbse.sysml import reference_use
+    from agentic_mbse.sysml.invocation_allowlist import REAL_FUNCTIONS
+
+    for ident, (name, arity) in REAL_FUNCTIONS.items():
+        node = SimpleNamespace(function=SimpleNamespace(element_id=ident, name=name))
+        assert not reference_use._is_plural_invocation(node)
+        reference_use._require_supported_invocation(node, arity)
+        for count in (0, arity + 1):
+            with pytest.raises(SemanticEvidenceError, match="scalar operands"):
+                reference_use._require_supported_invocation(node, count)
+        node.function.element_id = uuid5(ident, name)
+        with pytest.raises(SemanticEvidenceError, match="not supported"):
+            reference_use._require_supported_invocation(node, arity)
