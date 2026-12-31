@@ -55,6 +55,63 @@ _PDF_CONTENT_TYPES = frozenset(
 )
 
 
+DATA_TYPES = {"application/json": "json", "text/plain": "txt", "text/csv": "csv"}
+
+
+def _literal_document(
+    fetched: FetchResult,
+    directory: Path | None,
+    save_source: bool,
+    no_frontmatter: bool,
+    started: float,
+) -> ExtractionResult:
+    """Keep data verbatim. Avoid HTML processing, numeric re-serialization and fence collisions."""
+    import time
+
+    kind = fetched.content_type
+    extension = DATA_TYPES[kind]
+    digest = compute_source_hash(fetched.content)
+    dest = directory or Path.cwd() / f"data-{digest[:16]}"
+    try:
+        text = fetched.text()
+        if not text.strip() or "\x00" in text:
+            raise ValueError("empty or binary response")
+        if kind == "application/json":
+
+            def invalid(token):
+                raise ValueError(f"invalid JSON number {token}")
+
+            json.loads(text.lstrip("\ufeff"), parse_constant=invalid)
+    except (ValueError, LookupError, RecursionError) as exc:
+        return ExtractionResult(
+            success=False, output_dir=dest, error=f"Invalid {kind} response: {exc}"
+        )
+    fence = "`" * max(3, 1 + max((len(m) for m in re.findall(r"`+", text)), default=0))
+    body = f"{fence}{extension}\n{text}" + ("" if text.endswith("\n") else "\n") + fence + "\n"
+    header = (
+        ""
+        if no_frontmatter
+        else build_frontmatter(
+            source=fetched.final_url, source_type="url", backend="literal-data", content_hash=digest
+        )
+        + "\n\n"
+    )
+    dest.mkdir(exist_ok=True, parents=True)
+    output = dest / "output.md"
+    output.write_text(header + body, encoding="utf-8")
+    if save_source:
+        (dest / f"raw.{extension}").write_bytes(fetched.content)
+    metrics = compute_metrics(body, time.monotonic() - started)
+    (dest / "metrics.json").write_text(json.dumps(metrics.to_dict() | {"image_count": 0}, indent=2))
+    return ExtractionResult(
+        success=True,
+        output_dir=dest,
+        markdown_path=output,
+        backend_used="literal-data",
+        char_count=metrics.char_count,
+    )
+
+
 log = logging.getLogger(__name__)
 
 
@@ -217,6 +274,9 @@ def extract_web_content(
             error=f"Failed to fetch {url}: {last_exc}",
         )
 
+    # Use the GET media type even if HEAD was unavailable or redirected.
+    if fetched.content_type in DATA_TYPES:
+        return _literal_document(fetched, output_dir, save_source, no_frontmatter, t0)
     html = fetched.text()
     final_url = fetched.final_url
 

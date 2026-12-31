@@ -4,6 +4,8 @@ Updated 31 December 2026.
 
 ## Shipped
 
+- URL extraction and research registration now preserve JSON, plain text and CSV response bytes. This lets a study pin the exact hourly input series. Two loopback registration tests cover text and JSON. The default suite passed 3,592 tests with 65 skips, one expected failure and 17 deselections. Excluded slow and corpus tests.
+
 - Updated calculation binding, count overrides, dotted expressions and explicit membership guidance for sysml-codegen 88201310. Use explicit named redefinitions when parameter order differs. Two script tests now locate this checkout. The development group includes Pillow for equation tests. With local Pandoc, 3,584 tests passed, 65 skipped, one expected failure and 17 deselected. Excluded corpus and slow tests.
 
 - PR #36 (`4e734845`) merged validation and guidance. The validator emits `validate-report/v3`. [ADR 0006](adr/0006-each-check-lives-in-one-repo.md) assigns generator acceptance to sysml-codegen. Its guidance changes landed at `a3429411`.
