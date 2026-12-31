@@ -148,9 +148,7 @@ class TestDocumentTier:
         class ForeignTier(Enum):
             Project = 2
 
-        element = SimpleNamespace(
-            document=SimpleNamespace(document_tier=ForeignTier.Project)
-        )
+        element = SimpleNamespace(document=SimpleNamespace(document_tier=ForeignTier.Project))
         with pytest.raises(SemanticEvidenceError) as caught:
             SysideAdapter.document_tier(element)
         assert caught.value.code is SemanticEvidenceCode.DOCUMENT_TIER_UNKNOWN
@@ -371,3 +369,36 @@ class TestIsDroppableConstraint:
             )
         }
         assert via_helper == via_exclude
+
+
+def test_connectors_and_behaviors_are_distinct_from_calculations(tmp_path):
+    source = tmp_path / "typed.sysml"
+    source.write_text("""package Typed {
+        private import ScalarValues::*;
+        action def Start;
+        state def On;
+        calc def Double { in x : Real; return result : Real = x * 2.0; }
+        part plant {
+            attribute a : Real = 1.0;
+            attribute b : Real;
+            bind b = a;
+            action enable : Start;
+            state running : On;
+            calc d : Double { in x = a; }
+        }
+    }""")
+    model, _ = SysideAdapter.load_model([source])
+    for kind, label in [
+        ("ActionDefinition", "Start"),
+        ("StateDefinition", "On"),
+        ("StateUsage", "running"),
+        ("ActionUsage", "enable"),
+        ("CalculationUsage", "d"),
+    ]:
+        assert [e.name for e in SysideAdapter.elements_of_type(model, kind)] == [label]
+    (binding,) = SysideAdapter.elements_of_type(model, "BindingConnectorAsUsage")
+    assert SysideAdapter.get_type("BindingConnector") is get_syside().BindingConnector
+    assert SysideAdapter.is_instance(binding, "BindingConnectorAsUsage")
+    assert binding.owner.name == "plant"
+    assert binding.source_feature.name == "b"
+    assert [t.name for t in binding.target_features] == ["a"]
