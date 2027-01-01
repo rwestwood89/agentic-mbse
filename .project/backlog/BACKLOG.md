@@ -2,7 +2,7 @@
 
 Prioritized list of epics and features.
 
-**Last Updated**: 2026-12-30
+**Last Updated**: 2027-01-01
 
 ---
 
@@ -60,11 +60,7 @@ Prioritized list of epics and features.
 
 ## P0 - Critical Priority
 
-### [INIT-SYSIDE-LICENCE] Explain SysIDE licence setup during initialization
-
-**Status**: Open · P0 carried forward from `5446aa12:BACKLOG.md`.
-
-A fresh project initialized for generated execution had no template, key reminder or README instructions. The CLI already loads dotenv and ignores these files in Git. Create a placeholder only when the file is absent, preserve existing files, explain that `SYSIDE_LICENSE_KEY` is required and document setup in the generated README. Never show the value.
+No open P0 items.
 
 ---
 
@@ -731,6 +727,10 @@ evaluation-time syside behavior; sysml-codegen extraction is finite/degenerate (
 ---
 
 ## Completed
+
+### [INIT-SYSIDE-LICENCE] Explain SysIDE licence setup during initialization
+
+Completed 2027-01-01. P0 from `5446aa12:BACKLOG.md`. Initialization creates a comment-only placeholder by exclusive creation with owner-only permissions. Every run mentions the environment variable and the generated README explains explicit loading with uv. [Tests](../../tests/test_init_license.py) cover new projects and existing files, directories and links, including forced reinitialization.
 
 ### [ITEM-SYNC-C7] attribute-`:>>`-with-expression WARN — ✅ BUILT (PIPELINE-TRUTH Item 9)
 
