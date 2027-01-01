@@ -58,7 +58,7 @@ part def 'Heat Exchanger' {
 
 // USAGE — specific instance (designs/)
 part primary_hx : 'Heat Exchanger' {
-    attribute heat_transfer_area : Real = 50.0 [m^2];
+    attribute :>> heat_transfer_area = 50.0 [m^2];
 }
 ```
 

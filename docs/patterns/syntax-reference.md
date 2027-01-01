@@ -61,7 +61,7 @@ calc def MyCalculation {
 
     attribute intermediate : Real = input_param * 2.0;  // Optional
 
-    out attribute result : Real = intermediate * 1.5;  // [units] - Description
+    out attribute scaled_value : Real = intermediate * 1.5;  // [units] - Description
 }
 ```
 
@@ -90,7 +90,7 @@ package MyDesign {
         }
 
         // Access output (optional)
-        attribute my_result : Real = my_calc.result;
+        attribute my_result : Real = my_calc.scaled_value;
 
         // Check the result here, on the part, not inside the calc def
         assert constraint Reasonable {
@@ -337,7 +337,7 @@ private import MyDesign::my_component;
 <!-- @tool-example -->
 ```sysml
 // BAD: Missing units
-attribute temperature = 300;
+attribute unqualified_temperature = 300;
 
 // GOOD: Units specified
 attribute temperature = 300 [K];

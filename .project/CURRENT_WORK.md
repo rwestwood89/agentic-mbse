@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Shipped
 
+- [Licensed SysIDE comparison](research/20270101-syside-comparison.md) keeps 0.8.4 pinned. Four corrected examples and a valid constructor fixture remove eleven problems under 0.11.0. Ten test failures remain on the candidate.
+
 - Initialization creates a private, commented SysIDE license placeholder when absent and explains how to run validation. Even forced initialization leaves an existing .env path alone. The license stays out of installation records. See [setup tests](../tests/test_init_license.py).
 
 - The [adapter](research/20261231-validator-correctness.md) exposes PortUsage and ItemUsage. A live connector test distinguishes a nested port from a scalar inside the port.

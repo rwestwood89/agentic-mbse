@@ -34,14 +34,14 @@ def test_reconstruct_expression_output_unchanged_on_every_fixture_expression():
 
 SHAPES = """package fx {
     private import ScalarValues::*;
-    part def Cell { attribute mass : Real = 2.0; }
+    attribute def Cell { attribute mass : Real = 2.0; }
     part def Pack {
-        part cells : Cell[3];
+        attribute cells : Cell[3];
         attribute c = new Cell();
         attribute y : Real = if true ? 1.0 else 2.0;
         attribute z = cells.mass as Real;
         attribute b : Boolean = cells istype Cell;
-        attribute m = Cell.metadata;
+        ref item m = Cell.metadata;
     }
 }
 """
@@ -55,7 +55,8 @@ def pack_values(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     assert list(diagnostics.errors) == []
     return {
         str(f.name): f.feature_value_expression
-        for f in SysideAdapter.elements_of_type(model, "AttributeUsage")
+        for usage in ("AttributeUsage", "ItemUsage")
+        for f in SysideAdapter.elements_of_type(model, usage)
         if str(f.owning_type.name) == "Pack"
     }
 
