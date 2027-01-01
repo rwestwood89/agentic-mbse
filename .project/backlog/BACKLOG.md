@@ -583,15 +583,11 @@ Remove the unused output helper and duplicate dot reports. Skip calculation inpu
 
 ---
 
-### [WHEEL-DOCS-SYSIDE-GAP] The built wheel omits `docs/syside/python/v0.8.4/syside/`
+### [WHEEL-DOCS-SYSIDE-GAP] Ship both paths to the SysIDE Python references
 
-**Priority**: P3
-**Status**: Filed 2026-10-09 at the close of `NATIVE-DISTRIBUTION-RECONCILIATION`; older than that item
-**Source**: [plan](../completed/20261009_native-skill-distribution/plan.md) Phase 4 notes; `tests/test_packaged_guidance_contract.py:38` (`DOCS_GAP`, strict xfail)
+**Status**: Completed 2027-01-01. [Regression tests](../../tests/test_packaged_guidance_contract.py) compare both wheel build routes with the checkout.
 
-**Problem**: The wheel leaves out all 340 files under `docs/syside/python/v0.8.4/syside/`; the other docs files are present. No ignore rule matches and the folder is a plain directory, so the cause is inside hatchling and was not found. No shipped instruction names that folder today (the syside role names `api/`, `automator/` and `examples/`), so wheel installs such as fusion-tea's lose nothing they are told to read.
-
-**Goal**: Find why hatchling drops the folder and package it, or decide it should not ship and drop it from the comparison. The strict xfail fails loudly once the folder is packaged.
+Hatchling 1.33 walks each directory inode once per traversal. It reached the symlink at `docs/syside/api/generated` first and skipped its target `docs/syside/python/v0.8.4/syside`. The earlier wheel and source distribution both omitted 340 versioned paths. Give the API and Python folders independent traversals for both targets. This preserves the editable compatibility links, includes future versions under python, and carries both sets of files into installed distributions. The SysIDE role also points to the actual `Model.md` filename.
 
 ---
 

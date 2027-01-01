@@ -67,7 +67,7 @@ Based on grep results, read the relevant markdown files:
 
 ```
 # Read the Model class documentation
-Read {SYSIDE_DOCS_PATH}/api/generated/syside.Model.md
+Read {SYSIDE_DOCS_PATH}/api/generated/Model.md
 
 # Read automator advanced guide
 Read {SYSIDE_DOCS_PATH}/automator/advanced.md

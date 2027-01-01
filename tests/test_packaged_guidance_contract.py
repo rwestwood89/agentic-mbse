@@ -35,11 +35,13 @@ PACKAGED_PLANT_IDIOM = "agentic_mbse_data/docs/patterns/plant-idiom.md"
 FORCE_INCLUDE: dict[str, str] = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())["tool"][
     "hatch"
 ]["build"]["targets"]["wheel"]["force-include"]
-DOCS_GAP = pytest.mark.xfail(
-    strict=True,
-    reason="Known packaging gap that predates the native-skill reconciliation: the wheel omits "
-    "docs/syside/python/v0.8.4/syside/ (340 files). Remove this mark when it is packaged.",
-)
+# Check the entire source tree even though Hatchling walks the API symlink
+# and its versioned target separately. Path.rglob does not descend into the link.
+PACKAGED = {
+    **FORCE_INCLUDE,
+    "docs": "agentic_mbse_data/docs",
+    "docs/syside/api/generated": "agentic_mbse_data/docs/syside/api/generated",
+}
 
 # Runs inside the extracted wheel: argv is the extracted folder, then the install target.
 INIT_FROM_WHEEL = """
@@ -66,11 +68,11 @@ def test_public_resolver_serves_the_source_checkout_in_editable_mode() -> None:
     assert (docs / "patterns" / "plant-idiom.md").is_file()
 
 
-@pytest.fixture(scope="module")
-def wheel(tmp_path_factory: pytest.TempPathFactory) -> Path:
+@pytest.fixture(scope="module", params=["direct", "via-sdist"])
+def wheel(request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory) -> Path:
     out = tmp_path_factory.mktemp("dist")
     subprocess.run(
-        ["uv", "build", "--wheel", "--out-dir", str(out)],
+        ["uv", "build", *(["--wheel"] if request.param == "direct" else []), "--out-dir", str(out)],
         cwd=REPO_ROOT,
         check=True,
         capture_output=True,
@@ -80,11 +82,9 @@ def wheel(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return wheels[0]
 
 
-@pytest.mark.parametrize(
-    "source", [pytest.param(s, marks=DOCS_GAP) if s == "docs" else s for s in FORCE_INCLUDE]
-)
+@pytest.mark.parametrize("source", PACKAGED)
 def test_built_wheel_carries_every_packaged_file_unchanged(wheel: Path, source: str) -> None:
-    """Compares every force-included file with its wheel member: the only comparison
+    """Compares every packaged file with its wheel member: the only comparison
     that can catch a packaging omission or a stale include list."""
     root = REPO_ROOT / source
     files = [root] if root.is_file() else [p for p in root.rglob("*") if p.is_file()]
@@ -93,7 +93,7 @@ def test_built_wheel_carries_every_packaged_file_unchanged(wheel: Path, source: 
         for path in files:
             if "__pycache__" in path.parts:
                 continue
-            name = FORCE_INCLUDE[source]
+            name = PACKAGED[source]
             if path != root:
                 name += "/" + path.relative_to(root).as_posix()
             assert name in members, name
@@ -117,19 +117,24 @@ def test_built_wheel_carries_the_authoritative_document_and_no_claude_folder(whe
 def test_built_wheel_carries_the_resolver_reached_goal_layer_documents(
     wheel: Path, source: str
 ) -> None:
-    """The installed goal runbook reaches these through `get_docs_dir()` or installs them.
-    The whole-`docs` comparison above is a known xfail, so a missing new document would
-    pass unseen there."""
+    """The installed goal runbook reaches these through `get_docs_dir()` or installs them."""
     with zipfile.ZipFile(wheel) as archive:
         assert archive.read(f"agentic_mbse_data/{source}") == (REPO_ROOT / source).read_bytes()
 
 
 def test_built_wheel_carries_the_semantic_hazard_register(wheel: Path) -> None:
-    """L2's positional findings point authors at this register. The whole-`docs` comparison
-    above is a known xfail, so it is checked on its own."""
+    """L2's positional findings point authors at this register."""
     source = "docs/patterns/semantic-hazards.md"
     with zipfile.ZipFile(wheel) as archive:
         assert archive.read(f"agentic_mbse_data/{source}") == (REPO_ROOT / source).read_bytes()
+
+
+def test_syside_role_points_to_packaged_model_reference(wheel: Path) -> None:
+    with zipfile.ZipFile(wheel) as archive:
+        role = archive.read("agentic_mbse_data/agents/syside-expert.md").decode()
+        relative = "api/generated/Model.md"
+        assert "{SYSIDE_DOCS_PATH}/" + relative in role
+        assert archive.read("agentic_mbse_data/docs/syside/" + relative)
 
 
 def test_extracted_wheel_installs_every_asset(wheel: Path, tmp_path: Path) -> None:
