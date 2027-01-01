@@ -18,3 +18,7 @@ One separate extraction of all 345 fusion-tea constraints took 206.713 seconds b
 - Give each sump-pump variant a separate package namespace. Ten complete loads of the combined directory gave identical results and passed. Keep the individual checks too.
 
 The unpaid suite passed 3,650 checks including the paired generator examples, with one skip, one expected failure and 17 deselections. Ruff passed on changed Python. See tests/test_validation/test_validation_boundaries.py for the new live and isolated controls.
+
+## Port and item types on 1 January 2027
+
+Expose PortUsage and ItemUsage through SysideAdapter. A binding of the whole electrical interface in dc3 has no scalar field to solve. An equality involving watts on that same interface can change a number. A dotted endpoint is a synthetic Feature, so inspect its final chain member. The parent part name and the presence of a port earlier in the chain cannot distinguish these cases. The live test in tests/test_adapter.py loads both equalities together. Filtering the port contents and deciding whether to generate code belong to sysml-codegen.

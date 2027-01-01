@@ -402,3 +402,33 @@ def test_connectors_and_behaviors_are_distinct_from_calculations(tmp_path):
     assert binding.owner.name == "plant"
     assert binding.source_feature.name == "b"
     assert [t.name for t in binding.target_features] == ["a"]
+
+
+def test_port_endpoints_and_nested_scalar_bindings_are_distinct(tmp_path):
+    source = tmp_path / "ports.sysml"
+    source.write_text("""package Interfaces {
+        private import ScalarValues::*;
+        item def Energy;
+        port def Socket { in item delivered : Energy; in watts : Real; }
+        part panel {
+            port inlet : Socket;
+            part box { port outlet : Socket; }
+            bind inlet = box.outlet;
+            bind inlet.watts = box.outlet.watts;
+        }
+    }""")
+    model, diagnostics = SysideAdapter.load_model([source])
+    assert not list(diagnostics.errors)
+    ports = list(SysideAdapter.elements_of_type(model, "PortUsage"))
+    assert sorted(p.name for p in ports) == ["inlet", "outlet"]
+    (item,) = SysideAdapter.elements_of_type(model, "ItemUsage")
+    assert item.name == "delivered" and SysideAdapter.is_instance(item, "ItemUsage")
+    names = []
+    for binding in SysideAdapter.elements_of_type(model, "BindingConnectorAsUsage"):
+        ends = []
+        for feature in binding.related_features:
+            chain = list(feature.chaining_features)
+            leaf = chain[-1] if chain else feature
+            ends.append(SysideAdapter.is_instance(leaf, "PortUsage"))
+        names.append(ends)
+    assert sorted(names) == [[False, False], [True, True]]
