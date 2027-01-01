@@ -23,6 +23,7 @@ from agentic_mbse.pm.parser import (
     _parse_backlog_mapping,
     _split_table_row,
     _strip_html_comments,
+    _UniqueKeyLoader,
     parse_architecture,
     parse_frontmatter,
     parse_knowledge,
@@ -143,7 +144,7 @@ def _single_match(matches: list[tuple[str, T]], what: str, where: str) -> tuple[
     return matches[0]
 
 
-def _update_frontmatter_fields(path: Path, updates: dict[str, str]) -> None:
+def _render_frontmatter_update(path: Path, updates: dict[str, str]) -> str:
     """Update specific fields in a file's YAML frontmatter, preserving the body and unknown fields."""
     content = path.read_text(encoding="utf-8")
     lines = content.split("\n")
@@ -160,13 +161,26 @@ def _update_frontmatter_fields(path: Path, updates: dict[str, str]) -> None:
     if closing_idx is None:
         raise ValueError(f"No closing frontmatter delimiter in {path}")
 
-    yaml_text = "\n".join(lines[1:closing_idx])
-    data = yaml.safe_load(yaml_text) or {}
+    # The newline before the delimiter belongs to the YAML. In particular,
+    # removing it changes a trailing block scalar with the default clip mode.
+    yaml_text = "\n".join(lines[1:closing_idx]) + "\n"
+    try:
+        data = yaml.load(yaml_text, Loader=_UniqueKeyLoader)
+    except yaml.YAMLError as exc:
+        raise ValueError(f"Invalid frontmatter in {path}: {exc}") from exc
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        raise ValueError(f"Frontmatter is not a mapping in {path}")
     data.update(updates)
 
     new_yaml = yaml.dump(data, default_flow_style=False, sort_keys=False, allow_unicode=True)
     body = "\n".join(lines[closing_idx + 1 :])
-    path.write_text(f"---\n{new_yaml}---\n{body}", encoding="utf-8")
+    return f"---\n{new_yaml}---\n{body}"
+
+
+def _update_frontmatter_fields(path: Path, updates: dict[str, str]) -> None:
+    path.write_text(_render_frontmatter_update(path, updates), encoding="utf-8")
 
 
 def _render_backlog_body(data: BacklogData) -> str:
@@ -219,7 +233,9 @@ def _render_backlog_body(data: BacklogData) -> str:
             notes = ""
             if sa.completed:
                 notes = f"Completed {sa.completed}"
-            parts.append(f"| {sa.id} | {sa.name} | {scale_val} | {priority_val} | {status_val} | {notes} |")
+            parts.append(
+                f"| {sa.id} | {sa.name} | {scale_val} | {priority_val} | {status_val} | {notes} |"
+            )
         parts.append("")
 
     return "\n".join(parts)
@@ -1406,21 +1422,23 @@ def close_item(
     today = datetime.date.today().isoformat()
     files_modified: list[str] = []
 
-    # Step 1: Update frontmatter in files (while still in active/)
-    spec_path = item_dir / "spec.md"
-    if spec_path.exists():
-        _update_frontmatter_fields(spec_path, {"Status": "completed", "Updated": today})
-        files_modified.append(str(spec_path))
+    # Prepare every document before writing any. A malformed plan must not
+    # leave the spec marked complete while the item remains active.
+    documents = {"spec.md": "completed", "design.md": "complete", "plan.md": "complete"}
+    prepared: dict[Path, str] = {}
+    try:
+        for filename, status in documents.items():
+            path = item_dir / filename
+            if path.exists():
+                prepared[path] = _render_frontmatter_update(
+                    path, {"Status": status, "Updated": today}
+                )
+    except (ValueError, OSError) as exc:
+        return OperationResult(success=False, message=str(exc), warnings=backlog.warnings)
 
-    design_path = item_dir / "design.md"
-    if design_path.exists():
-        _update_frontmatter_fields(design_path, {"Status": "complete", "Updated": today})
-        files_modified.append(str(design_path))
-
-    plan_path = item_dir / "plan.md"
-    if plan_path.exists():
-        _update_frontmatter_fields(plan_path, {"Status": "complete", "Updated": today})
-        files_modified.append(str(plan_path))
+    for path, content in prepared.items():
+        path.write_text(content, encoding="utf-8")
+        files_modified.append(str(path))
 
     # Step 2: Move directory to completed/
     completed_dir = project_root / "work" / "completed"

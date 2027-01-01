@@ -2350,6 +2350,65 @@ class TestCloseItem:
         _write_backlog(root / "work" / "BACKLOG.md", data)
         return root
 
+    @pytest.mark.parametrize(
+        "broken",
+        [
+            "# Missing header\n",
+            "---\nStatus: active\n",
+            "---\nOwner: [\n---\n",
+            "---\nOwner: a\nOwner: b\n---\n",
+            "---\n- a\n---\n",
+            "---\nfalse\n---\n",
+            "",
+        ],
+    )
+    def test_invalid_last_document_leaves_item_unchanged(self, tmp_path, broken):
+        from agentic_mbse.pm.operations import close_item
+
+        root = self._setup_active_item(tmp_path)
+        item = root / "work/active/WI-001_solar-model"
+        (item / "plan.md").write_text(broken, encoding="utf-8")
+
+        def contents():
+            return {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+        before = contents()
+        result = close_item(root, "WI-001")
+        assert not result.success and "plan.md" in result.message
+        assert contents() == before
+        assert not (root / "work/completed").exists()
+
+    def test_archive_collision_preserves_both_items(self, tmp_path):
+        from agentic_mbse.pm.operations import close_item
+
+        root = self._setup_active_item(tmp_path)
+        stamp = datetime.date.today().strftime("%Y%m%d")
+        dest = root / f"work/completed/{stamp}_WI-001_solar-model"
+        dest.mkdir(parents=True)
+        old = dest / "spec.md"
+        old.write_text("Existing item", encoding="utf-8")
+        active = root / "work/active/WI-001_solar-model/spec.md"
+        before = active.read_bytes()
+        result = close_item(root, "WI-001")
+        assert not result.success
+        assert active.read_bytes() == before
+        assert list(dest.iterdir()) == [old]
+        assert old.read_text(encoding="utf-8") == "Existing item"
+
+    def test_close_preserves_metadata_types_and_block_scalar(self, tmp_path):
+        from agentic_mbse.pm.operations import close_item
+
+        root = self._setup_active_item(tmp_path)
+        path = root / "work/active/WI-001_solar-model/plan.md"
+        path.write_text("---\nReady: true\nNote: |\n  ---\n---\nBody\n", encoding="utf-8")
+        assert close_item(root, "WI-001").success
+        (closed,) = (root / "work/completed").glob("*/plan.md")
+        content = closed.read_text(encoding="utf-8")
+        metadata = yaml.safe_load(content.split("\n---\n")[0])
+        assert metadata["Ready"] is True
+        assert metadata["Note"] == "---\n"
+        assert content.endswith("\nBody\n")
+
     def test_happy_path(self, tmp_path):
         from agentic_mbse.pm.operations import close_item
 
@@ -2739,9 +2798,7 @@ class TestCloseItemStandalone:
         active_dir.mkdir(parents=True)
         item_dir = active_dir / "WI-001_fix-redefines"
         item_dir.mkdir()
-        (item_dir / "spec.md").write_text(
-            "---\nStatus: active\n---\n# Spec\n", encoding="utf-8"
-        )
+        (item_dir / "spec.md").write_text("---\nStatus: active\n---\n# Spec\n", encoding="utf-8")
 
         data = BacklogData(
             epics=[],
