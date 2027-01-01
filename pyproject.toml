@@ -47,7 +47,11 @@ Homepage = "https://github.com/yourorg/agentic-mbse"
 Repository = "https://github.com/yourorg/agentic-mbse"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/agentic_mbse"]
+# Hatchling walks symlinks once per directory tree. Give api/generated and
+# its target under python separate walks so both paths survive packaging.
+only-include = ["src/agentic_mbse", "docs"]
+sources = { "src" = "", "docs" = "agentic_mbse_data/docs" }
+exclude = ["/docs/syside/api/", "/docs/syside/python/"]
 
 # Package the installer's source tree and docs as agentic_mbse_data/ for the CLI to read at runtime
 [tool.hatch.build.targets.wheel.force-include]
@@ -55,7 +59,8 @@ packages = ["src/agentic_mbse"]
 "agents" = "agentic_mbse_data/agents"
 "adapters" = "agentic_mbse_data/adapters"
 "hooks" = "agentic_mbse_data/hooks"
-"docs" = "agentic_mbse_data/docs"
+"docs/syside/api" = "agentic_mbse_data/docs/syside/api"
+"docs/syside/python" = "agentic_mbse_data/docs/syside/python"
 "project_templates" = "agentic_mbse_data/project_templates"
 "SOURCE_INDEX.md.template" = "agentic_mbse_data/SOURCE_INDEX.md.template"
 
@@ -73,6 +78,10 @@ include = [
     "README.md",
     "pyproject.toml",
 ]
+
+[tool.hatch.build.targets.sdist.force-include]
+"docs/syside/api" = "docs/syside/api"
+"docs/syside/python" = "docs/syside/python"
 
 [tool.ruff]
 target-version = "py310"

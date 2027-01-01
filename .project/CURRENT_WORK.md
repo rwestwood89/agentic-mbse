@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Shipped
 
+- Both direct wheels and wheels built from the source archive ship all 340 versioned SysIDE references alongside the compatibility paths. The [packaging tests](../tests/test_packaged_guidance_contract.py) now check both trees byte for byte and verify the Model reference used by the SysIDE role.
+
 - The SysIDE adapter exposes item definitions alongside item usages. A generator can now identify a rack declared inside a shipping item before treating the rack as a package root. See the [ownership test](../tests/test_adapter.py).
 
 - [Licensed SysIDE comparison](research/20270101-syside-comparison.md) keeps 0.8.4 pinned. Four corrected examples and a valid constructor fixture remove eleven problems under 0.11.0. Ten test failures remain on the candidate.
