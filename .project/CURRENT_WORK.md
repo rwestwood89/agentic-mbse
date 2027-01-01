@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Shipped
 
+- `pm close-item` now reads and prepares every existing spec, design and plan before writing any. A broken header or duplicate YAML key returns a failure and leaves the item active. The [close tests](../tests/test_pm_operations.py) also cover multiline metadata. This check cannot undo an interrupted filesystem write.
+
 - [Review design values](../docs/patterns/design-choices.md#find-changed-assignments) with `agentic-mbse design-values models`. The comparison separates a pump capacity supplied in the design from one bound to a sizing result. Both examples still pass all six validation levels.
 
 - Both direct wheels and wheels built from the source archive ship all 340 versioned SysIDE references alongside the compatibility paths. The [packaging tests](../tests/test_packaged_guidance_contract.py) now check both trees byte for byte and verify the Model reference used by the SysIDE role.
