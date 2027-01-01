@@ -432,3 +432,23 @@ def test_port_endpoints_and_nested_scalar_bindings_are_distinct(tmp_path):
             ends.append(SysideAdapter.is_instance(leaf, "PortUsage"))
         names.append(ends)
     assert sorted(names) == [[False, False], [True, True]]
+
+
+def test_part_ownership_distinguishes_items_from_parts(tmp_path):
+    src = tmp_path / "inventory.sysml"
+    src.write_text("""package Inventory {
+        part def Rack;
+        item def Crate { part rack : Rack; }
+        part site { item shipment : Crate; }
+    }""")
+    model, diagnostics = SysideAdapter.load_model([src])
+    assert not list(diagnostics.errors)
+    (crate,) = SysideAdapter.elements_of_type(model, "ItemDefinition")
+    (shipment,) = SysideAdapter.elements_of_type(model, "ItemUsage")
+    parts = {p.name: p for p in SysideAdapter.elements_of_type(model, "PartUsage")}
+    assert set(parts) == {"rack", "site"}
+    assert crate.name == "Crate"
+    assert shipment.name == "shipment"
+    assert SysideAdapter.is_instance(parts["rack"].owner, "ItemDefinition")
+    assert SysideAdapter.is_instance(shipment.owner, "PartUsage")
+    assert not SysideAdapter.is_instance(crate, "PartDefinition")

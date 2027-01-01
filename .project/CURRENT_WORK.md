@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Shipped
 
+- The SysIDE adapter exposes item definitions alongside item usages. A generator can now identify a rack declared inside a shipping item before treating the rack as a package root. See the [ownership test](../tests/test_adapter.py).
+
 - [Licensed SysIDE comparison](research/20270101-syside-comparison.md) keeps 0.8.4 pinned. Four corrected examples and a valid constructor fixture remove eleven problems under 0.11.0. Ten test failures remain on the candidate.
 
 - Initialization creates a private, commented SysIDE license placeholder when absent and explains how to run validation. Even forced initialization leaves an existing .env path alone. The license stays out of installation records. See [setup tests](../tests/test_init_license.py).
