@@ -1,8 +1,10 @@
 # Current Work
 
-Updated 31 December 2026.
+Updated 1 January 2027.
 
 ## Shipped
+
+- The [adapter](research/20261231-validator-correctness.md) exposes PortUsage and ItemUsage. A live connector test distinguishes a nested port from a scalar inside the port.
 
 - The SysIDE adapter exposes explicit binding connectors, states and actions. With SysIDE 0.8.4, querying BindingConnector including subtypes missed both modeled SysML bindings in a two-connector probe. Query BindingConnectorAsUsage separately. The live regression in tests/test_adapter.py checks the binding ends and distinguishes an ordinary calculation from a state and action.
 
