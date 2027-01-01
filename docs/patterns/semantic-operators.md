@@ -115,7 +115,7 @@ calc def SpecializedCalculation :> BaseCalculation {
 ```sysml
 // Definitions (no cross-type references)
 calc def SourceCalc {
-    out attribute result : Real;
+    out attribute source_value : Real;
 }
 
 calc def ConsumerCalc {
@@ -127,7 +127,7 @@ part system {
     calc source : SourceCalc { ... }
     calc consumer : ConsumerCalc {
         // CORRECT: Usage binding creates redefinition + expression
-        in attribute input = source.result;
+        in attribute input = source.source_value;
     }
 }
 ```
@@ -185,7 +185,7 @@ part def 'Specialized Component' :> 'Base Component' {
 package AnalysisCalcs {
     calc def SourceCalculation {
         in attribute input_value : Real;
-        out attribute result : Real = input_value * 0.5;
+        out attribute source_value : Real = input_value * 0.5;
     }
 }
 
@@ -211,7 +211,7 @@ part my_system {
 
     calc consumer_instance : ConsumerCalculation {
         // CORRECT: Binding creates dataflow!
-        in attribute source_input = source_instance.result;
+        in attribute source_input = source_instance.source_value;
         //                          ^^^^^^^^^^^^^^^^^^^^^^^^
         //                          Binding expression - creates FeatureChainExpression
     }
@@ -220,7 +220,7 @@ part my_system {
 
 **What Happens in AST:**
 1. **Redefinition Created**: `consumer_instance.source_input` redefines `ConsumerCalculation.source_input` (inherited feature)
-2. **Binding Expression Created**: FeatureValue contains FeatureChainExpression pointing to `source_instance.result`
+2. **Binding Expression Created**: FeatureValue contains FeatureChainExpression pointing to `source_instance.source_value`
 3. **Dual Navigation Works**: Can trace via structural (redefinitions) AND runtime (expressions)
 4. **No Warnings**: This is semantically correct SysML v2!
 
@@ -229,7 +229,7 @@ part my_system {
 ```sysml
 // OLD PATTERN - DO NOT USE!
 calc def ConsumerCalculation {
-    in attribute source_input : Real :>> SourceCalculation::result;
+    in attribute source_input : Real :>> SourceCalculation::source_value;
     // Problem: Cross-type redefinition generates semantic warnings
     // Status: Functional but semantically incorrect
 }
@@ -309,7 +309,7 @@ Multi-level dependency chains work correctly with usage-based bindings:
 // Definitions (pure type declarations)
 package Level1 {
     calc def SourceCalc {
-        out attribute result : Real = 42.0;
+        out attribute source_value : Real = 42.0;
     }
 }
 
@@ -333,7 +333,7 @@ part system {
 
     calc alias_instance : AliasCalc {
         // Level 1 -> Level 2 binding
-        in attribute x = source_instance.result;
+        in attribute x = source_instance.source_value;
     }
 
     calc deep_instance : DeepAliasCalc {
@@ -351,7 +351,7 @@ part system {
 ```
 deep_instance depends on:
   -> alias_instance (via z = alias_instance.y)
-    -> source_instance (via x = source_instance.result)
+    -> source_instance (via x = source_instance.source_value)
 ```
 
 ---
@@ -412,12 +412,12 @@ Code generation tools MUST detect cycles before generating pipeline configuratio
 ```sysml
 part my_system {
     calc source_calc : SourceCalculation {
-        out result = 500.0;
+        out source_value = 500.0;
     }
 
     calc consumer_calc : ConsumerCalculation {
         // BINDING: Runtime dataflow connection
-        in input_value = source_calc.result;  // FeatureChainExpression!
+        in input_value = source_calc.source_value;  // FeatureChainExpression!
         in config_value = config_system.setting;
 
         out output = input_value * config_value;
@@ -431,7 +431,7 @@ modules:
   consumer_calc:
     module_type: ConsumerCalculationModule
     inputs:
-      input_value: source_calc.result     # From binding expression!
+      input_value: source_calc.source_value     # From binding expression!
       config_value: config_system.setting
 ```
 
