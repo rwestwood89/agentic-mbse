@@ -40,6 +40,30 @@ In the existing spec, design or goal record, list the affected quantities, units
 
 “Process Selection” in `modeling_project/MODELING_PROCESS.md` routes design-choice changes to focused independent design review. That review inspects the actual equations and bindings, including downstream part attributes and cost consumers. It checks the bindings themselves, not names such as `required`, `selected` or `sizing_mode`.
 
+### Find changed assignments
+
+Run this in the model project with a licensed SysIDE environment. The first command produces tab-separated text sorted by file and qualified name. Save it before and after a change to compare the two versions. The second command adds source lines and element kinds for a single design folder.
+
+```bash
+uv run --env-file .env agentic-mbse design-values models
+uv run --env-file .env agentic-mbse design-values models --scope designs/station --json
+```
+
+The command loads the whole model to resolve names. It reports explicit attribute and reference usages and separate bind statements directly owned by a package, part definition or part usage under `designs/`. Use `--scope .` for a flat model directory. A missing or empty scope and model errors return a failure. The text view omits line numbers so a comment insertion leaves the comparison unchanged.
+
+In the pump example below, the row for `installed_flow_capacity` changes from a reference to `sizing.capacity` to a quantity with magnitude `0.25`. Both declarations use `:>>`, which SysIDE represents as a reference usage. Review the value and its source even when the element kind stays the same.
+
+| Form | What to inspect |
+|---|---|
+| literal | A directly written value, including a signed number |
+| quantity | A literal magnitude with a bracketed unit expression. Check the units separately. |
+| reference | A name or path. Follow it to the supplying value or calculation. |
+| expression | Other syntax, including arithmetic on constants |
+| unspecified or null | No local value or an explicit null. Check defaults, inherited values and other bindings. |
+| bind | An equality shown under its owner. Neither end is assumed to supply the other. |
+
+The assignment column distinguishes fixed values, defaults and initial values. A declaration and an explicit bind can both appear. This listing describes the source as written. It omits inherited expansion and parameters inside calculations or constraints. It does not establish execution behavior, physical adequacy or compliance.
+
 ## Acceptance
 
 For each repaired or introduced capacity or fit relationship, use the supported execution route to exercise an insufficient and a sufficient supplied design within the performance model's domain. Check that the selected design is unchanged, the constraint result changes meaningfully, and inventory and cost follow the selected design. Where the intended interface lets demand vary while hardware is held fixed, test that separately. An unsupported-domain case must remain explicitly unsupported, with no manufactured success. For an operating-point closure or a cost proxy where these tests do not apply, record why and check its stated assumptions instead.

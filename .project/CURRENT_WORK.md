@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Shipped
 
+- [Review design values](../docs/patterns/design-choices.md#find-changed-assignments) with `agentic-mbse design-values models`. The comparison separates a pump capacity supplied in the design from one bound to a sizing result. Both examples still pass all six validation levels.
+
 - Both direct wheels and wheels built from the source archive ship all 340 versioned SysIDE references alongside the compatibility paths. The [packaging tests](../tests/test_packaged_guidance_contract.py) now check both trees byte for byte and verify the Model reference used by the SysIDE role.
 
 - The SysIDE adapter exposes item definitions alongside item usages. A generator can now identify a rack declared inside a shipping item before treating the rack as a package root. See the [ownership test](../tests/test_adapter.py).

@@ -876,6 +876,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
+    from agentic_mbse.cli.design_values import register as register_design_values
+
+    register_design_values(subparsers)
+
     # validate command
     validate_parser = subparsers.add_parser(
         "validate",

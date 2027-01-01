@@ -618,7 +618,7 @@ Hatchling 1.33 walks each directory inode once per traversal. It reached the sym
 ### [DESIGN-CHOICE-ATTRIBUTE-LISTING] List which attributes in a design are supplied values and which are calculated
 
 **Priority**: P3
-**Status**: Filed 2026-10-12 at the close of `goal-layer-port` (`WRAP-SPLIT` Item 2; spec § Non-Goals). A candidate, not a commitment.
+**Status**: Completed 2027-01-01. The [review command](../../docs/patterns/design-choices.md#find-changed-assignments) shows the explicit assignment and authored expression alongside the qualified name. [Live tests](../../tests/test_design_values.py) cover both versions of the pump, separate bind statements and defaults. Checked 424 rows in dc3, 15 in its hourly mix model and 7,860 in fusion-tea.
 **Source**: [evidence README](../completed/20261012_goal-layer-port/evidence/README.md) § Follow-ups for close to file
 
 **Problem**: The design-choice rule (`docs/patterns/design-choices.md`) is enforced only by review. Validation levels 1–6 cannot check it, because a validator cannot tell a physical identity from a design-selection policy: a design that sets installed capacity from demand passes all six (`tests/test_design_choices_example.py`). The reviewer has to find, by reading, which attributes are supplied and which are bound expressions.
