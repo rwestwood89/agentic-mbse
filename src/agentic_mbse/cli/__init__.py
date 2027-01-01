@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import platform
 import shutil
 import sys
@@ -390,6 +391,20 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return exit_code
 
 
+def _create_license_placeholder(target: Path) -> bool:
+    """Keep credentials outside installer ownership, even on forced reinitialization."""
+    try:
+        fd = os.open(target / ".env", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        return False
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        stream.write(
+            "# For local SysIDE validation, uncomment the next line and add your key privately.\n"
+            "# SYSIDE_LICENSE_KEY=\n"
+        )
+    return True
+
+
 def cmd_init(args: argparse.Namespace) -> int:
     """Initialize project with agentic-mbse configuration.
 
@@ -397,6 +412,7 @@ def cmd_init(args: argparse.Namespace) -> int:
     - .gitignore (standard Python ignores including .env, and the research registry's
       staging area and lock) [user-owned; on re-init, any missing research registry
       ignore line is appended]
+    - .env (private commented license placeholder, only when absent)
     - knowledge/SOURCE_INDEX.md (domain knowledge discovery) [user-owned]
     - knowledge/KNOWLEDGE.md (domain insight registry) [user-owned]
     - knowledge/research/requests/runs/ and negatives/ (the research seam's run records)
@@ -527,6 +543,11 @@ Thumbs.db
         created.append(".gitignore")
     if _add_research_gitignore_paths(target):
         updated.append(".gitignore (added research registry ignore lines)")
+
+    if _create_license_placeholder(target):
+        created.append(".env")
+    else:
+        skipped.append(".env")
 
     # === Create knowledge/SOURCE_INDEX.md from template ===
     source_index_path = target / "knowledge" / "SOURCE_INDEX.md"
@@ -714,6 +735,11 @@ Add sources with `/manage-sources`, which writes this file through `agentic-mbse
             " and start with the design-model skill"
         )
 
+    print(
+        "\nSysIDE model validation requires SYSIDE_LICENSE_KEY. "
+        "Set it in your environment or use a private .env file with uv run --env-file .env. "
+        "Check that Git ignores .env before adding a key. Never commit it."
+    )
     return _init_execution_target(target, getattr(args, "execution_target", None))
 
 

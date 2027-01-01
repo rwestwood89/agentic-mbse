@@ -17,6 +17,20 @@ agentic-mbse init
 
 ---
 
+## Set up SysIDE before validating a model
+
+SysIDE model validation requires a license. Set `SYSIDE_LICENSE_KEY` through your environment or a secret manager. For local development, `init` creates a private, commented placeholder in `.env` only when that path is absent. It preserves existing files even with `--force`.
+
+Before adding a key, run `git check-ignore .env` in the project root. If it prints `.env`, open the file privately, uncomment the key setting and supply your license. Keep the file out of commits and terminal output. If Git does not ignore it, use an environment variable instead.
+
+Run validation from the project root after adding a model.
+
+```bash
+uv run --env-file .env agentic-mbse validate models/
+```
+
+Omit `--env-file .env` when the environment already supplies the key.
+
 ## How This Project Works
 
 This project uses **Model-Based Systems Engineering (MBSE)** with SysML v2 to create formal, validated models. The workflow is AI-assisted through Claude Code slash commands.

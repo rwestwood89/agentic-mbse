@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Shipped
 
+- Initialization creates a private, commented SysIDE license placeholder when absent and explains how to run validation. Even forced initialization leaves an existing .env path alone. The license stays out of installation records. See [setup tests](../tests/test_init_license.py).
+
 - The [adapter](research/20261231-validator-correctness.md) exposes PortUsage and ItemUsage. A live connector test distinguishes a nested port from a scalar inside the port.
 
 - The SysIDE adapter exposes explicit binding connectors, states and actions. With SysIDE 0.8.4, querying BindingConnector including subtypes missed both modeled SysML bindings in a two-connector probe. Query BindingConnectorAsUsage separately. The live regression in tests/test_adapter.py checks the binding ends and distinguishes an ordinary calculation from a state and action.
@@ -22,10 +24,10 @@ Updated 1 January 2027.
 
 ## Next work and open decisions
 
-The [backlog](backlog/BACKLOG.md) retains the P0 request to explain licence setup at initialization. Available P1 work includes PDF extraction Items 5 and 6 on OCR and inaccurate summaries. The [December review](reports/2026-12-30-lane6.md) lists the eight archived records and nine retired proposals.
+Available P1 work in the [backlog](backlog/BACKLOG.md) includes PDF extraction Items 5 and 6 on OCR and inaccurate summaries. The [December review](reports/2026-12-30-lane6.md) lists the eight archived records and nine retired proposals.
 
-- The generator owner still has RG-1 on acceptance and refusal behavior and RG-2 on String metadata. R4-3 concerns fusion-tea adopting its 125-entry positional pin list.
+- The paired generator decisions on calculation coverage and String metadata are recorded in sysml-codegen at bea90956. Fusion-tea b33a0c5ec explicitly binds the 125 inputs. Recheck any remaining legacy pins against that model before extending the list.
 - PR #29 (`51d20e07`) shipped arXiv extraction. The shortcut defaults to true in `pandoc_convert.py`. The owner can still change that default.
-- The rename in `docs/patterns/semantic-hazards.md` still triggers `UNBOUND_INPUT`. Keep the pinned case in `tests/test_validation/test_tool_examples.py` and the boundary checks in `test_no_generator_copies.py`. Running the examples through the generator requires `SYSML_CODEGEN` and a loaded licence.
+- The [renamed-input check](research/20261231-validator-correctness.md) now follows explicit redefinitions at L2. Running the examples through the generator requires `SYSML_CODEGEN` and a loaded licence.
 
 The previous checkout notes and environment-specific test failures are recorded at `5446aa12:.project/CURRENT_WORK.md`.
