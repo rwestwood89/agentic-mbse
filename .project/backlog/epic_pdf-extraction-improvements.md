@@ -1,7 +1,7 @@
 # Epic: PDF Extraction Quality & Features
 
 **Epic ID**: EPIC-PDFV4-002
-**Status**: Items 1–4 and 6 complete. Item 5 (OCR) ready.
+**Status**: All six implementations complete as of 2 January 2027.
 **Priority**: P1
 **Created**: 2026-03-01
 **Estimated Effort**: ~6 days
@@ -13,7 +13,7 @@
 
 ## Current delivery status
 
-Items 1-4 were completed, archived, and merged by March 6. The [short section guard](../reports/2027-01-02-section-summaries.md) shipped on 2 January 2027. OCR remains. The original problem description below is historical. Checked criteria reflect archived implementation/test evidence. Three Item 1 corpus-outcome criteria remain unasserted because retained records do not prove their measurements; completed implementation is not being reopened by that evidence limit. The existing P1 priority is preserved.
+Items 1-4 were completed, archived, and merged by March 6. The [short section guard](../reports/2027-01-02-section-summaries.md) shipped on 2 January 2027. [Local OCR](../reports/2027-01-02-scanned-pdfs.md) also shipped that day. The original problem description below is historical. Checked criteria reflect archived implementation/test evidence. Three Item 1 corpus-outcome criteria remain unasserted because retained records do not prove their measurements; completed implementation is not being reopened by that evidence limit. The existing P1 priority is preserved.
 
 ## Executive Summary
 
@@ -221,7 +221,7 @@ This means IMGEXT-001 (table crops) and IMGEXT-003 (figures) collapse into a sin
 ### Item 5: OCR Integration [0.5 days]
 
 **Type**: Implementation
-**Status**: Ready (findings from Docling deep-dive Phase 2B)
+**Status**: Complete on 2 January 2027 with [document checks](../reports/2027-01-02-scanned-pdfs.md).
 
 **Objective**: Integrate EasyOCR into the pipeline for scanned/degraded PDFs.
 
@@ -234,10 +234,10 @@ This means IMGEXT-001 (table crops) and IMGEXT-003 (figures) collapse into a sin
 4. Auto-detect scanned pages? (stretch — if OCR is on, only apply to pages with low text density)
 
 **Success Criteria**:
-- [ ] `--ocr` flag enables OCR on scanned PDFs via Docling+EasyOCR
-- [ ] Born-digital PDFs produce identical output with OCR enabled
-- [ ] No new hard dependencies (EasyOCR optional, graceful degradation)
-- [ ] schulte_1978 produces readable output with `--ocr`
+- [x] `--ocr` flag enables OCR on scanned PDFs via Docling+EasyOCR
+- [x] Born-digital PDFs produce identical output with OCR enabled
+- [x] No new hard dependencies (EasyOCR optional, graceful degradation)
+- [x] The first ten pages of Schulte (1978), DOE copy, produce a readable title, foreword, abstract and contents. The notice remains degraded. The earlier Zotero bytes were unavailable.
 
 **Dependencies**: None (independent of image items)
 **Deliverables**: Updated extract_cli.py, pipeline.py OCR path, tests
@@ -284,13 +284,13 @@ Item 2 (Unified image output: figures + table crops)
     v
 Item 4 (Equation region detection + crops)
 
-Item 5 (OCR) ← independent, can run in parallel with any item
+Item 5 (OCR) complete
 
 Item 6 (Short section guard) complete
 ```
 
 **Critical Path**: Item 1 → Item 2 → Item 3 → Item 4 (6 days)
-**Parallel**: Items 5 and 6 can start anytime. Item 3 and Item 4 are independent of each other (both depend on Item 2 only).
+Items 5 and 6 shipped independently. Item 3 and Item 4 are independent of each other (both depend on Item 2 only).
 
 ---
 

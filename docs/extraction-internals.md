@@ -154,6 +154,7 @@ All production code lives in `src/agentic_mbse/extraction/` (~3,900 lines across
 | `postprocess.py` | Legacy deterministic text transforms (not used by the pipeline — see [Design Decisions](#postprocesspy-is-deliberately-not-called)) |
 | `base.py` | Shared utilities: output directory management, subprocess timeout handling, `ExtractionResult` |
 | `index.py` | Section parsing and INDEX.md generation (orthogonal to pipeline) |
+| `ocr.py` | Optional Docling and EasyOCR page recovery before PDF quality assessment |
 | `docling_backend.py` | DOCX extraction via Docling (not part of PDF pipeline) |
 | `pandoc_backend.py` | DOCX extraction via Pandoc (not part of PDF pipeline) |
 | `extract_cli.py` | CLI entry point, file discovery, backend routing |
@@ -186,6 +187,7 @@ class PipelineConfig:
     model: str = "sonnet"          # Claude model
     enable_tables: bool = True     # GMFT + Img2Table
     enable_img2table: bool = True  # Img2Table second pass
+    enable_ocr: bool = False       # English OCR on scan-only pages
     enable_docling: bool = False   # Docling third pass (off by default)
     dry_run: bool = False          # Skip Claude calls
     html_path: Path | None = None  # Override arXiv HTML path

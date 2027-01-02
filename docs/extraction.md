@@ -40,6 +40,7 @@ agentic-mbse extract <path> [options]
 | `--no-tables` | off | Disable all table detection |
 | `--no-img2table` | off | Disable Img2Table second-pass table detection |
 | `--docling` | off | Enable Docling third-pass table detection |
+| `--ocr` | off | Try local English OCR on full-page scans using Docling and EasyOCR |
 | `--dry-run` | off | Show quality gate decisions without calling Claude |
 | `--html-path PATH` | auto-detect | arXiv HTML file for the Pandoc shortcut. Uses this file instead of identifying the paper; cannot be combined with `--no-arxiv-shortcut` |
 | `--arxiv-shortcut` / `--no-arxiv-shortcut` | [see below](#the-arxiv-shortcut) | Replace a PDF with its arXiv HTML version when the PDF identifies itself as an arXiv paper. `--no-arxiv-shortcut` forces normal PDF extraction with Pandoc still on PATH. See [The arXiv shortcut](#the-arxiv-shortcut) |
@@ -65,13 +66,25 @@ For each PDF, the pipeline writes to `<output_dir>/`:
 
 If `--index` is passed, an additional `INDEX.md` is generated with section headings extracted from the markdown.
 
+## Read a scanned English PDF
+
+From the toolkit checkout, run a local scan with paid enhancement disabled. The optional packages and their model weights may download on first use. Use a fresh output directory, or add `--force` to reprocess an existing extraction.
+
+```bash
+uv run --with docling --with easyocr agentic-mbse extract report.pdf --ocr --budget 0 --no-arxiv-shortcut
+```
+
+OCR runs only when a single raster image covers at least 80% of a page and there is no visible PDF text. This includes scans with an invisible searchable layer. A visible page number or a scan split into tiles can keep a page out of this test. The independent `--docling` flag controls table detection. A successful arXiv HTML shortcut bypasses the PDF stages entirely.
+
+Look in `decisions.json` at each page’s `details.ocr`. A missing field means no recognition attempt. The value `easyocr` marks a replacement of the base text before the normal quality checks. The value `kept` means fewer than three alphanumeric characters came back, or the count fell below half the existing text. The values `unavailable` and `failed` leave the original extraction intact. Warnings appear on the console and in `metrics.json`. The pipeline keeps standalone page image links supplied by the base reader. Check quantities, signs, decimal points and units against the scan before using them in a model.
+
 ## How the Pipeline Works
 
 PDFs go through an 8-step pipeline:
 
 1. **arXiv shortcut** — If the PDF identifies itself as an arXiv paper and Pandoc is available, converts the paper's arXiv HTML version instead, with its figures saved to `images/`. This produces clean markdown without needing Claude. Skips remaining steps on success. See [The arXiv shortcut](#the-arxiv-shortcut).
 
-2. **Base extraction** — Uses pymupdf4llm to convert each page to markdown. This is the only step that can cause a hard failure.
+2. **Base extraction** — Uses pymupdf4llm to convert each page to markdown. With `--ocr`, [read scanned pages](#read-a-scanned-english-pdf) before quality assessment. This is the only step that can cause a hard failure.
 
 3. **Ensemble table detection** — Detects tables using GMFT (primary), optionally Img2Table (second pass), and optionally Docling (third pass). Runs independently of the base extraction.
 

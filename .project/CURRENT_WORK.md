@@ -4,6 +4,8 @@ Updated 2 January 2027.
 
 ## Shipped
 
+- [Local PDF recognition](reports/2027-01-02-scanned-pdfs.md) uses optional Docling and EasyOCR on scanned pages with no visible text. The [command](../docs/extraction.md#read-a-scanned-english-pdf) leaves normal digital pages alone. The old report’s notice remains garbled.
+
 - [Section summaries](reports/2027-01-02-section-summaries.md) skip excerpts under 50 characters of body text. All 151 headings in six sample documents remain navigable.
 
 - [Conditional operands](research/20270102-conditional-operands.md) now expose the references and arithmetic in both branches. Pair this reader with sysml-codegen 387875cc or a successor for generated scalar values.
@@ -44,7 +46,7 @@ Updated 2 January 2027.
 
 ## Next work and open decisions
 
-Available P1 work in the [backlog](backlog/BACKLOG.md) includes PDF extraction Item 5 on OCR. The [December review](reports/2026-12-30-lane6.md) lists the eight archived records and nine retired proposals.
+Available P1 work in the [backlog](backlog/BACKLOG.md) includes reviewing the pre-v4 Docling deployment proposal against the PDF CLI. The [December review](reports/2026-12-30-lane6.md) lists the eight archived records and nine retired proposals.
 
 - The paired generator decisions on calculation coverage and String metadata are recorded in sysml-codegen at bea90956. Fusion-tea b33a0c5ec explicitly binds the 125 inputs. Recheck any remaining legacy pins against that model before extending the list.
 - PR #29 (`51d20e07`) shipped arXiv extraction. The shortcut defaults to true in `pandoc_convert.py`. The owner can still change that default.

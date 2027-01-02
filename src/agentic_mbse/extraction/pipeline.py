@@ -166,6 +166,7 @@ class PipelineConfig:
     # Automatic arXiv HTML substitution: None follows ARXIV_SHORTCUT_DEFAULT
     # (pandoc_convert); False also forbids arxiv_html_path.
     arxiv_shortcut: bool | None = None
+    enable_ocr: bool = False
 
     def __post_init__(self) -> None:
         if self.arxiv_shortcut is False and self.arxiv_html_path is not None:
@@ -295,7 +296,9 @@ def _try_detect_tables(pdf_path: Path, config: PipelineConfig) -> dict[int, list
         return {}
 
 
-def _try_detect_equations(pdf_path: Path, config: PipelineConfig) -> dict[int, list[DetectedEquation]]:
+def _try_detect_equations(
+    pdf_path: Path, config: PipelineConfig
+) -> dict[int, list[DetectedEquation]]:
     """Detect equations with error isolation. Returns {} on failure."""
     try:
         return detect_equations(pdf_path)
@@ -349,6 +352,7 @@ def _insert_equation_refs(
 def _postprocess_final(
     markdown: str,
     extracted_images_dir: Path | None = None,
+    scan_lines: tuple[str, ...] = (),
 ) -> str:
     """Apply deterministic cleanup to the final merged markdown.
 
@@ -359,7 +363,7 @@ def _postprocess_final(
     paths to relative ``images/`` and promotes figure captions to alt-text.
     """
     markdown = strip_page_numbers(markdown)
-    markdown = strip_running_headers(markdown)
+    markdown = strip_running_headers(markdown, preserve=scan_lines)
     markdown = repair_ligatures(markdown)
     if extracted_images_dir is not None:
         markdown = normalize_image_paths(markdown, extracted_images_dir)
@@ -460,6 +464,13 @@ def extract_pdf(
             profile=prof,
             warnings=shortcut_warnings,
         )
+    ocr_status: dict[int, str] = {}
+    scan_lines: tuple[str, ...] = ()
+    if config.enable_ocr:
+        from agentic_mbse.extraction.ocr import recover, single_lines
+
+        ocr_status = recover(pdf_path, pages, shortcut_warnings)
+        scan_lines = single_lines(pages, ocr_status)
     if prof:
         prof.base_extraction = time.perf_counter() - _t
 
@@ -693,6 +704,9 @@ def extract_pdf(
         assessment = assessments[i]
         decision = route_page(assessment, page_tables, page.markdown, within_budget)
 
+        if pnum in ocr_status:
+            decision.details["ocr"] = ocr_status[pnum]
+
         # Attach table filter reasons to decision details
         if pnum in table_filter_reasons:
             decision.details["table_filter"] = table_filter_reasons[pnum]
@@ -738,7 +752,7 @@ def extract_pdf(
 
     final_markdown = "\n\n".join(merged_pages)
     final_markdown = _postprocess_final(
-        final_markdown, extracted_images_dir=config.extracted_images_dir
+        final_markdown, extracted_images_dir=config.extracted_images_dir, scan_lines=scan_lines
     )
     if prof:
         prof.postprocess = time.perf_counter() - _t

@@ -12,7 +12,7 @@ Prioritized list of epics and features.
 
 - July constraint-wave, GAP-CLOSE, and CONSTRAINT-EXEC compatibility blockers are resolved by merged successor work. They are not pending features.
 - Docling/Pandoc research is closed; iteration-loop remains shelved. Artifact scaffolding is a draft, despite the old “spec complete” label.
-- P1 OCR and deployment gaps remain open. The [P2 section guard](../reports/2027-01-02-section-summaries.md) passed offline checks. Recent P2 registry ID reuse (closed 2026-10-04 as `PM-MATRIX-ESCAPED-PIPE`; see Completed) and empty-insight approval (closed 2026-10-06 as `PM-APPROVE-RESEARCH-EMPTY-INSIGHTS`; see Completed) are repaired. PM operation stubs and extraction provenance gaps also remain.
+- P1 deployment needs design review. [Page recognition](../reports/2027-01-02-scanned-pdfs.md) shipped as a local option. The [P2 section guard](../reports/2027-01-02-section-summaries.md) passed offline checks. Recent P2 registry ID reuse (closed 2026-10-04 as `PM-MATRIX-ESCAPED-PIPE`; see Completed) and empty-insight approval (closed 2026-10-06 as `PM-APPROVE-RESEARCH-EMPTY-INSIGHTS`; see Completed) are repaired. PM operation stubs and extraction provenance gaps also remain.
 
 ### Newly tracked follow-ups — priority not assigned
 
@@ -38,23 +38,6 @@ Prioritized list of epics and features.
 - **P1**: High - Important, do soon
 - **P2**: Medium - Valuable, do when possible
 - **P3**: Low - Nice to have, do eventually
-
----
-
-## Partially Completed Epics
-
-### [EPIC-PDFV4-002] PDF Extraction Quality & Features
-
-**Priority**: P1
-**Effort**: ~6 days (6 items)
-**Status**: Items 1–4 and 6 complete. Item 5 (OCR) ready.
-**Epic**: `.project/backlog/epic_pdf-extraction-improvements.md`
-
-**Problem**: v4 pipeline shipped with quality regressions (running headers, GMFT routing, equation detection) and no image output (figures, table crops all discarded). These are the "last mile" issues before production-quality extraction.
-
-**Goal**: Fix quality regressions, build unified image output pipeline (figures + table crops + future equation crops via single ImageCollector mechanism), add OCR for scanned PDFs.
-
-**Items**: ~~(1) Quality gate+routing fixes~~ ✅, ~~(2) Unified image output~~ ✅, ~~(3) Pipeline profiling~~ ✅, ~~(4) Equation region detection~~ ✅, (5) OCR integration, ~~(6) Short section guard~~ ✅
 
 ---
 
@@ -724,6 +707,21 @@ evaluation-time syside behavior; sysml-codegen extraction is finite/degenerate (
 
 ## Completed
 
+### [EPIC-PDFV4-002] PDF Extraction Quality & Features
+
+**Priority**: P1
+**Effort**: ~6 days (6 items)
+**Status**: Complete 2027-01-02. [Local OCR checks](../reports/2027-01-02-scanned-pdfs.md) record the remaining limits on old scans.
+**Epic**: `.project/backlog/epic_pdf-extraction-improvements.md`
+
+**Problem**: v4 pipeline shipped with quality regressions (running headers, GMFT routing, equation detection) and no image output (figures, table crops all discarded). These are the "last mile" issues before production-quality extraction.
+
+**Goal**: Fix quality regressions, build unified image output pipeline (figures + table crops + future equation crops via single ImageCollector mechanism), add OCR for scanned PDFs.
+
+**Items**: ~~(1) Quality gate+routing fixes~~ ✅, ~~(2) Unified image output~~ ✅, ~~(3) Pipeline profiling~~ ✅, ~~(4) Equation region detection~~ ✅, ~~(5) OCR integration~~ ✅, ~~(6) Short section guard~~ ✅
+
+---
+
 ### [INIT-SYSIDE-LICENCE] Explain SysIDE licence setup during initialization
 
 Completed 2027-01-01. P0 from `5446aa12:BACKLOG.md`. Initialization creates a comment-only placeholder by exclusive creation with owner-only permissions. Every run mentions the environment variable and the generated README explains explicit loading with uv. [Tests](../../tests/test_init_license.py) cover new projects and existing files, directories and links, including forced reinitialization.
@@ -780,6 +778,8 @@ Implemented in `9cf6b3c`; the retained [spec](../completed/20261230_formula-teac
 | EPIC-PDFV4-002 Item 2: Unified Image Output | 2026-03-01 | 1 day | ImageCollector/ImageEntry pattern, figure+table crop pipeline |
 | EPIC-PDFV4-002 Item 3: Pipeline Profiling | 2026-03-01 | 0.5 days | PipelineProfile dataclass, --profile flag, profile.json output |
 | EPIC-PDFV4-002 Item 4: Equation Region Detection | 2026-03-01 | 1 day | LayoutPredictor integration, NMS, --no-equations flag |
+| EPIC-PDFV4-002 Item 5, scanned PDFs | 2027-01-02 | — | Optional Docling and EasyOCR on scan-only pages |
+| EPIC-PDFV4-002 Item 6, section summaries | 2027-01-02 | — | Suppress summary calls for excerpts under 50 characters of body text |
 | Subprocess TTY Fix | 2026-03-01 | 0.5 days | start_new_session=True for Claude CLI subprocess calls |
 | Docling Deep-Dive | 2026-03-06 | — | Research complete (Phases 0-2). Phases 3-4 not needed. |
 | Pandoc Deep-Dive | 2026-03-06 | — | Research complete (Phases 1-4). Findings integrated into v4. |
