@@ -61,6 +61,9 @@ DATA_TYPES = {
     "text/csv": "csv",
     "application/zip": "zip",
     "application/x-zip-compressed": "zip",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+    "application/vnd.ms-excel.sheet.macroenabled.12": "xlsm",
+    "application/octet-stream": "workbook",
 }
 
 
@@ -79,7 +82,11 @@ def _literal_document(
     digest = compute_source_hash(fetched.content)
     dest = directory or Path.cwd() / f"data-{digest[:16]}"
     try:
-        if extension == "zip":
+        if extension in ("xlsx", "xlsm", "workbook"):
+            from agentic_mbse.extraction.workbook import document as workbook
+
+            extension, text = workbook(fetched.content, extension)
+        elif extension == "zip":
             from agentic_mbse.extraction.zip_inventory import document
 
             text = document(fetched.content)
@@ -97,7 +104,9 @@ def _literal_document(
         return ExtractionResult(
             success=False, output_dir=dest, error=f"Invalid {kind} response: {exc}"
         )
-    if extension == "zip":
+    if extension in ("xlsx", "xlsm"):
+        body, backend = text, "workbook-inventory"
+    elif extension == "zip":
         body, backend = text, "zip-inventory"
     else:
         fence = "`" * max(3, 1 + max((len(m) for m in re.findall(r"`+", text)), default=0))

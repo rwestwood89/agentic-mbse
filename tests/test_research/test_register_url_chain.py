@@ -335,3 +335,22 @@ def test_register_archive(local_pdf_site, generated_pdf, knowledge_tree, guarded
     )
     assert "data.csv" in (result.path / "output.md").read_text()
     assert not (result.path / "data.csv").exists()
+
+
+@pytest.mark.parametrize("name", ["solar.xlsx", "download.bin", "bad.bin"])
+def test_workbook_registration(local_pdf_site, generated_pdf, knowledge_tree, name):
+    from tests.test_research.test_workbook import release
+
+    path = generated_pdf.with_name(name)
+    ext = "xlsx" if name.endswith(".xlsx") else "xlsm"
+    raw = release(ext) if name != "bad.bin" else b"\x00\xff"
+    path.write_bytes(raw)
+    url = local_pdf_site.rsplit("/", 1)[0] + "/" + name
+    result = register(UrlSource(url=url), METADATA, paths=knowledge_tree.paths)
+    if name == "bad.bin":
+        assert result.outcome == "capture_failed"
+        assert_nothing_written(knowledge_tree)
+        return
+    assert result.outcome == "registered", result.reason
+    assert (result.path / f"raw.{ext}").read_bytes() == raw
+    assert _only_row(knowledge_tree)["source_id"] == hashlib.sha256(raw).hexdigest()

@@ -353,7 +353,7 @@ def register_research_subcommands(subparsers: argparse._SubParsersAction) -> Non
     origin = p.add_mutually_exclusive_group(required=True)
     origin.add_argument("--url", help="URL to fetch and register")
     origin.add_argument(
-        "--local-zip", type=Path, help="Inventory and register a local ZIP data release"
+        "--local-zip", type=Path, help="Inventory and register a ZIP, XLSX or XLSM data release"
     )
     origin.add_argument("--local-pdf", type=Path, help="Local PDF to register")
     p.add_argument("--title", required=True, help="Title for the index entry and the slug")

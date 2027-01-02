@@ -57,14 +57,17 @@ def inventory(raw: bytes) -> str:
     return json.dumps(entries, indent=2, sort_keys=True)
 
 
-def document(raw: bytes) -> str:
+def json_fence(text: str) -> str:
     import re
 
-    text = inventory(raw)
     fence = "`" * max(3, 1 + max((len(m) for m in re.findall(r"`+", text)), default=0))
+    return f"{fence}json\n{text}\n{fence}\n"
+
+
+def document(raw: bytes) -> str:
     return (
         "ZIP inventory with uncompressed sizes and SHA-256 hashes. Member contents are unparsed.\n\n"
-        f"{fence}json\n{text}\n{fence}\n"
+        + json_fence(inventory(raw))
     )
 
 
@@ -77,11 +80,19 @@ if __name__ == "__main__":
     path, dest = map(Path, sys.argv[1:])
     try:
         raw = path.read_bytes()
-        body = document(raw)
+        suffix = path.suffix.lower()
+        if suffix in (".xlsx", ".xlsm"):
+            from agentic_mbse.extraction.workbook import document as workbook
+
+            _, body = workbook(raw, suffix[1:])
+            backend = "workbook-inventory"
+        else:
+            body = document(raw)
+            backend = "zip-inventory"
         header = build_frontmatter(
             source=path.name,
             source_type="local_file",
-            backend="zip-inventory",
+            backend=backend,
             content_hash=hashlib.sha256(raw).hexdigest(),
         )
         (dest / "output.md").write_text(header + "\n\n" + body, encoding="utf-8")
