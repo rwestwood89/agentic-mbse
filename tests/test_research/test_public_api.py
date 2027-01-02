@@ -1,4 +1,4 @@
-"""The package's Python contract is exactly the thirteen names it exports."""
+"""The package's Python contract is exactly the fourteen names it exports."""
 
 import agentic_mbse.research as research
 
@@ -7,6 +7,7 @@ PUBLIC_NAMES = {
     "SourceMetadata",
     "UrlSource",
     "LocalPdfSource",
+    "LocalZipSource",
     "KeyedFileSource",
     "RegistrationResult",
     "RegistrationError",
@@ -19,7 +20,7 @@ PUBLIC_NAMES = {
 }
 
 
-def test_all_is_the_thirteen_public_names():
+def test_all_is_the_fourteen_public_names():
     assert len(research.__all__) == len(set(research.__all__))
     assert set(research.__all__) == PUBLIC_NAMES
 

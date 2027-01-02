@@ -297,3 +297,41 @@ def test_register_machine_readable_series(local_site, knowledge_tree, extension)
     document = (result.path / "output.md").read_text()
     assert served.decode() in document
     assert "````" in document
+
+
+@pytest.mark.parametrize("guarded", [True, False])
+def test_register_archive(local_pdf_site, generated_pdf, knowledge_tree, guarded):
+    from zipfile import ZipFile
+
+    path = generated_pdf.with_name("public.zip")
+    with ZipFile(path, "w") as archive:
+        archive.writestr("data.csv", b"field,capacity\nA,110")
+    url = local_pdf_site.rsplit("/", 1)[0] + "/public.zip"
+
+    class Guard:
+        def check_input_path(self, path):
+            return None
+
+        def scan_terms(self, text):
+            return ()
+
+        def scan_file(self, path):
+            return ()
+
+    result = register(
+        UrlSource(url=url), METADATA, paths=knowledge_tree.paths, guard=Guard() if guarded else None
+    )
+    if guarded:
+        assert result.outcome == "precondition_failed" and "ZIP" in result.reason
+        assert_nothing_written(knowledge_tree)
+        return
+    assert result.outcome == "registered", result.reason
+    assert (result.path / "raw.zip").read_bytes() == path.read_bytes()
+    row = _only_row(knowledge_tree)
+    assert (
+        row["source_id"]
+        == row["raw_artifact_sha256"]
+        == hashlib.sha256(path.read_bytes()).hexdigest()
+    )
+    assert "data.csv" in (result.path / "output.md").read_text()
+    assert not (result.path / "data.csv").exists()

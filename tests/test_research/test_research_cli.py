@@ -354,6 +354,7 @@ def test_register_takes_only_its_documented_flags(capsys):
         "--help",
         "--url",
         "--local-pdf",
+        "--local-zip",
         "--title",
         "--use-for",
         "--validation",
@@ -654,3 +655,18 @@ def test_a_broken_guard_refuses_an_entry(project, capsys):
     assert payload["outcome"] == "precondition_failed"
     assert payload["reason"].startswith("hold-out guard unavailable: ")
     assert project.index.read_bytes() == get_template_path().read_bytes()
+
+
+def test_archive_registration_through_cli(project, tmp_path, capsys):
+    from zipfile import ZipFile
+
+    path = tmp_path / "weather.zip"
+    with ZipFile(path, "w") as z:
+        z.writestr("series.csv", "a,b")
+    run_dir = _open(capsys)
+    assert research("register", "--local-zip", str(path), *METADATA_FLAGS, "--run", run_dir) == 0
+    registered = json.loads(capsys.readouterr().out)
+    assert registered["outcome"] == "registered"
+    assert research("close", run_dir) == 0
+    assert json.loads(capsys.readouterr().out)["class"] == "REGISTERED"
+    assert research("verify") == 0

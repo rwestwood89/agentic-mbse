@@ -73,6 +73,8 @@ uv run agentic-mbse research register --url <url> \
 
 Use `--local-pdf <path>` instead of `--url` for a PDF on this machine. A URL needs the web extra, `agentic-mbse[web]`.
 
+Use `--local-zip path/to/release.zip` for an already downloaded data release. Keep its original public URL in the validation text. A ZIP URL also works when the server returns application/zip or application/x-zip-compressed. Registration stores the original bytes and a list of member names, sizes and hashes. It leaves the files inside the archive. Verify the relevant member before reading a table. Projects with a configured hold-out guard refuse ZIP registration because scanning compressed bytes cannot clear member content.
+
 It prints JSON. On `registered`, report the `location`. On `duplicate`, the source is already registered under `existing_slug`; report that and stop. On `holdout_hit`, report the rule id; the source is barred, and there is no retry. On any other refusal, report its `reason`. A reason starting `hold-out guard unavailable:`, `URL capture needs the web extra:` or `source index missing:` means the toolkit needs repair, not the source.
 
 **No: add a hand-curated entry.** Gather:

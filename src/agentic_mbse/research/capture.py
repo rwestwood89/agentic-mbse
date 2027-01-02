@@ -17,7 +17,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from agentic_mbse.research.sources import Source, UrlSource
+from agentic_mbse.research.sources import LocalZipSource, Source, UrlSource
 
 #: Capture is hard-bounded by this timeout; a capture that overruns raises `subprocess.TimeoutExpired`.
 CAPTURE_TIMEOUT_S = 900
@@ -33,7 +33,7 @@ STAGED_INPUT_DIR = ".rawin"
 _EXTRACT_FLAGS = ("--save-source",)
 
 _FRONTMATTER_HASH_RE = re.compile(r'^content_hash_sha256: "([0-9a-f]{64})"', re.MULTILINE)
-_STORED_RAW_NAMES = ("raw.html", "raw.pdf", "raw.json", "raw.txt", "raw.csv")
+_STORED_RAW_NAMES = ("raw.html", "raw.pdf", "raw.json", "raw.txt", "raw.csv", "raw.zip")
 
 
 @dataclass(frozen=True)
@@ -98,8 +98,17 @@ def capture(source: Source, staging: Path, *, budget: float) -> Captured | Captu
         shutil.copy2(source.path, staged_input)
         target = str(staged_input)
 
+    command = extractor_command(target, staging, budget=budget)
+    if isinstance(source, LocalZipSource):
+        command = [
+            sys.executable,
+            "-m",
+            "agentic_mbse.extraction.zip_inventory",
+            target,
+            str(staging),
+        ]
     completed = subprocess.run(
-        extractor_command(target, staging, budget=budget),
+        command,
         capture_output=True,
         text=True,
         timeout=CAPTURE_TIMEOUT_S,
