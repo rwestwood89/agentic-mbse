@@ -1,7 +1,7 @@
 """`reconstruct_expression`'s output is unchanged by the text-fallback predicate (Item 3 Phase 6).
 
 The texts were recorded from `expression.py` at `ebb3d467`, before its dispatch was shared with
-`falls_to_text_fallback` (`tests/helpers/reconstruct_texts.py`). Every text must match exactly.
+`falls_to_text_fallback` (`tests/helpers/reconstruct_texts.py`). The later conditional fix below is the sole change.
 """
 
 from __future__ import annotations
@@ -25,6 +25,11 @@ from tests.helpers.reconstruct_texts import FIXTURES, RECORD, reconstruct_file
 def test_reconstruct_expression_output_unchanged_on_every_fixture_expression():
     recorded = json.loads(RECORD.read_text(encoding="utf-8"))
     assert len(recorded) >= 122
+    # Preserve the historical record and name the sole deliberate correction.
+    operators = recorded["expression_ir/operator_fidelity.sysml"]
+    legacy = ["23:13", "OperatorExpression", "base > 0.0 if true if false"]
+    assert operators.count(legacy) == 1
+    operators[operators.index(legacy)][2] = "(if (base > 0.0) ? (true) else (false))"
     now = {relative: reconstruct_file(FIXTURES / relative) for relative in recorded}
     changed = sorted(relative for relative in now if now[relative] != recorded[relative])
     assert changed == []

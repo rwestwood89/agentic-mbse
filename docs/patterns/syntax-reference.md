@@ -287,7 +287,7 @@ package MyDesign {
 
 ```sysml
 // Basic: if CONDITION? TRUE_VALUE else FALSE_VALUE
-attribute diff : Real = if x > y? x - y else y - x;
+attribute diff : Real = if x > y? (x - y) else (y - x);
 
 // Chained conditions
 attribute factor : Real =
@@ -296,7 +296,7 @@ attribute factor : Real =
     else 0.60;
 ```
 
-The code generator does not accept this today. If the model will be generated, run `sysml-codegen check` before relying on it.
+Generated numeric attributes and named calculation outputs can select values with a scalar comparison. The code generator does not accept a conditional as a direct input binding or constraint predicate. For generated studies, run `sysml-codegen check` before relying on a conditional and check for manual stubs.
 
 **Key syntax:** `if CONDITION?` (note the `?` after condition, not C-style ternary)
 

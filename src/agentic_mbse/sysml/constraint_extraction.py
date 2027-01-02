@@ -80,6 +80,7 @@ _BOOLEAN_CONNECTIVE_OPERATORS = frozenset(
 # passing the raw text through.
 _OPERATOR_SYMBOLS = frozenset(
     {
+        "if",
         "<",
         "<=",
         ">",

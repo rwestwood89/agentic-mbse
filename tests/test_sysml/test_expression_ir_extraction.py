@@ -72,8 +72,22 @@ def test_unary_minus_preserved_as_one_operand_operator() -> None:
     assert len(minus.operands) == 1
 
 
-def test_unsupported_node_is_exercised() -> None:
+def test_conditional_keeps_the_test_and_both_literal_operands() -> None:
     facts = _extract(OPERATOR_FIDELITY)
+    node = _by_name(facts, "unsupported_form").predicate
+    assert node.operator == "if"
+    condition, yes, no = node.operands
+    assert condition.operator == ">"
+    assert yes.literal.value is True and no.literal.value is False
+
+
+def test_unsupported_node_is_exercised(tmp_path: Path) -> None:
+    # Identity comparison is outside the supported arithmetic vocabulary.
+    source = tmp_path / "identity.sysml"
+    source.write_text(
+        OPERATOR_FIDELITY.read_text().replace("if base > 0.0 ? true else false", "base === base")
+    )
+    facts = _extract(source)
     node = _by_name(facts, "unsupported_form").predicate
     assert node is not None
     assert node.kind == "unsupported"

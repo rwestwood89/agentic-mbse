@@ -167,7 +167,7 @@ def _diagnostic_reference(element: Any) -> str | None:
 def materialize_operands(expression: Any) -> tuple[Any, ...]:
     """Read one expression's complete operand sequence exactly once."""
     try:
-        return tuple(expression.operands)
+        operands = tuple(expression.operands)
     except Exception as cause:
         error = evidence_error(
             SemanticEvidenceCode.OPERAND_ITERATION_FAILED,
@@ -177,6 +177,47 @@ def materialize_operands(expression: Any) -> tuple[Any, ...]:
             cause=cause,
         )
         raise error from cause
+    if str(getattr(expression, "operator", None)) != "if" or not SysideAdapter.is_instance(
+        expression, "OperatorExpression"
+    ):
+        return operands
+    if len(operands) != 3 or operands[0] is None:
+        raise evidence_error(
+            SemanticEvidenceCode.EXPRESSION_KIND_UNSUPPORTED,
+            "conditional_operands",
+            "expected a condition and two branch expressions",
+            expression,
+        )
+    # SysIDE wraps each lazy branch in a reference to an owned expression.
+    # Follow exactly that one hop, never a reference to an external feature.
+    return (operands[0], _branch_expression(operands[1]), _branch_expression(operands[2]))
+
+
+def _branch_expression(wrapper: Any) -> Any:
+    if SysideAdapter.is_instance(wrapper, "FeatureReferenceExpression"):
+        inner = resolved_referent(wrapper)
+        if inner is not None and inner is not wrapper and getattr(inner, "owner", None) == wrapper:
+            if any(
+                SysideAdapter.is_instance(inner, kind)
+                for kind in (
+                    "FeatureReferenceExpression",
+                    "OperatorExpression",
+                    "InvocationExpression",
+                    "LiteralInteger",
+                    "LiteralRational",
+                    "LiteralBoolean",
+                    "LiteralString",
+                    "LiteralInfinity",
+                    "NullExpression",
+                )
+            ):
+                return inner
+    raise evidence_error(
+        SemanticEvidenceCode.EXPRESSION_KIND_UNSUPPORTED,
+        "conditional_operands",
+        "conditional branch must refer to its own expression",
+        wrapper,
+    )
 
 
 def operand_bearing_operands(expression: Any) -> tuple[Any, ...]:

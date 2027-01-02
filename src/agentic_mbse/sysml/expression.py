@@ -465,6 +465,10 @@ def reconstruct_operator_expression(expr_node: Any, _depth: int = 0) -> str:
 
     operands = materialize_operands(expr_node)
 
+    if operator == "if":
+        test, yes, no = (reconstruct_expression(op, _depth + 1) for op in operands)
+        return f"(if ({test}) ? ({yes}) else ({no}))"
+
     if len(operands) == 2:
         parent_rank = RANK.get(operator)
         right_assoc = operator in RIGHT_ASSOC

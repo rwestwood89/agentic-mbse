@@ -4,6 +4,8 @@ Updated 2 January 2027.
 
 ## Shipped
 
+- [Conditional operands](research/20270102-conditional-operands.md) now expose the references and arithmetic in both branches. Pair this reader with sysml-codegen 387875cc or a successor for generated scalar values.
+
 - [Text labels](research/20270102-string-labels.md) are complete when a literal supplies a standard String attribute. Numeric evaluation now rejects quoted digits, including inside formulas.
 
 - [Excel releases](research/20270102-workbook-intake.md) now retain original XLSX and XLSM files and a worksheet inventory. The reader identifies sheets through bounded XML metadata and leaves cell interpretation to the consumer.
