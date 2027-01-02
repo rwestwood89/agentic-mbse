@@ -12,6 +12,7 @@ from agentic_mbse.sysml.reference_use import (
     ReferenceUse,
     inspect_reference_uses,
 )
+from agentic_mbse.sysml.syside_adapter import collect_view
 from agentic_mbse.sysml.types import BindingInfo, BindingType
 
 
@@ -97,7 +98,7 @@ def extract_bindings(
     if not hasattr(calc_usage, "owned_members"):
         return bindings
 
-    for member in calc_usage.owned_members:
+    for member in collect_view(calc_usage.owned_members):
         # Filter to attribute/reference usages (parameters)
         if not _is_parameter_member(member):
             continue
@@ -106,7 +107,7 @@ def extract_bindings(
         if formal_inputs is not None:
             explicit = [
                 edge.redefined_feature
-                for edge in getattr(member, "owned_redefinitions", ()) or ()
+                for edge in collect_view(getattr(member, "owned_redefinitions", ()) or ())
                 if not edge.is_implied
             ]
             if explicit:
@@ -214,7 +215,7 @@ def _build_chain_source_path(expr: Any) -> str | None:
     # Try to extract from memberships
     if hasattr(expr, "memberships"):
         names = []
-        for membership in expr.memberships:
+        for membership in collect_view(expr.memberships):
             if hasattr(membership, "member_element"):
                 target = membership.member_element
                 if hasattr(target, "name") and target.name:
@@ -232,7 +233,7 @@ def _extract_reference_name(expr: Any) -> str | None:
 
     # Try memberships pattern
     if hasattr(expr, "memberships"):
-        for membership in expr.memberships:
+        for membership in collect_view(expr.memberships):
             if hasattr(membership, "member_element"):
                 target = membership.member_element
                 if hasattr(target, "name") and target.name:
@@ -268,7 +269,7 @@ def _get_target_document_url(expr: Any) -> str | None:
 
     # Check through memberships
     if hasattr(expr, "memberships"):
-        for membership in expr.memberships:
+        for membership in collect_view(expr.memberships):
             if hasattr(membership, "member_element"):
                 target = membership.member_element
                 if target and hasattr(target, "document") and target.document:

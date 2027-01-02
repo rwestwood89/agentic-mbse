@@ -377,7 +377,7 @@ def test_connectors_and_behaviors_are_distinct_from_calculations(tmp_path):
         private import ScalarValues::*;
         action def Start;
         state def On;
-        calc def Double { in x : Real; return result : Real = x * 2.0; }
+        calc def Double { in x : Real; return doubled : Real = x * 2.0; }
         part plant {
             attribute a : Real = 1.0;
             attribute b : Real;
@@ -387,7 +387,8 @@ def test_connectors_and_behaviors_are_distinct_from_calculations(tmp_path):
             calc d : Double { in x = a; }
         }
     }""")
-    model, _ = SysideAdapter.load_model([source])
+    model, diagnostics = SysideAdapter.load_model([source])
+    assert not list(diagnostics.errors)
     for kind, label in [
         ("ActionDefinition", "Start"),
         ("StateDefinition", "On"),
@@ -401,7 +402,7 @@ def test_connectors_and_behaviors_are_distinct_from_calculations(tmp_path):
     assert SysideAdapter.is_instance(binding, "BindingConnectorAsUsage")
     assert binding.owner.name == "plant"
     assert binding.source_feature.name == "b"
-    assert [t.name for t in binding.target_features] == ["a"]
+    assert [t.name for t in binding.target_features.collect()] == ["a"]
 
 
 def test_port_endpoints_and_nested_scalar_bindings_are_distinct(tmp_path):
@@ -426,8 +427,8 @@ def test_port_endpoints_and_nested_scalar_bindings_are_distinct(tmp_path):
     names = []
     for binding in SysideAdapter.elements_of_type(model, "BindingConnectorAsUsage"):
         ends = []
-        for feature in binding.related_features:
-            chain = list(feature.chaining_features)
+        for feature in binding.related_features.collect():
+            chain = feature.chaining_features.collect()
             leaf = chain[-1] if chain else feature
             ends.append(SysideAdapter.is_instance(leaf, "PortUsage"))
         names.append(ends)
@@ -452,3 +453,35 @@ def test_part_ownership_distinguishes_items_from_parts(tmp_path):
     assert SysideAdapter.is_instance(parts["rack"].owner, "ItemDefinition")
     assert SysideAdapter.is_instance(shipment.owner, "PartUsage")
     assert not SysideAdapter.is_instance(crate, "PartDefinition")
+
+
+def test_collect_view_reads_once_and_preserves_repeated_elements():
+    leaf = object()
+
+    class NativeView:
+        calls = 0
+
+        def collect(self):
+            self.calls += 1
+            return [leaf, None, leaf]
+
+        def __getitem__(self, index):
+            raise AssertionError("collection access by index")
+
+    native = NativeView()
+    assert list(adapter_module.collect_view(native)) == [leaf, None, leaf]
+    assert native.calls == 1
+
+
+def test_collect_view_keeps_python_iterables_and_propagates_reader_errors():
+    class BrokenView:
+        def collect(self):
+            raise ValueError("cannot resolve members")
+
+        def __iter__(self):
+            return iter([])
+
+    source = iter([1, 2])
+    assert adapter_module.collect_view(source) is source
+    with pytest.raises(ValueError, match="cannot resolve members"):
+        adapter_module.collect_view(BrokenView())

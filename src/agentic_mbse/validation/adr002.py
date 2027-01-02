@@ -29,7 +29,7 @@ from agentic_mbse.sysml.reference_use import (
     ReferenceUse,
     resolved_referent,
 )
-from agentic_mbse.sysml.syside_adapter import SysideAdapter
+from agentic_mbse.sysml.syside_adapter import SysideAdapter, collect_view
 from agentic_mbse.sysml.types import Severity, ValidationCode, ValidationIssue
 from agentic_mbse.validation.common import check_error_issue, check_unverified_issue
 
@@ -360,7 +360,7 @@ def is_expose_binding(attr: Any, expr: Any) -> bool:
     if not hasattr(expr, "owned_members"):
         return False
 
-    chain_members = list(expr.owned_members)
+    chain_members = list(collect_view(expr.owned_members))
     if len(chain_members) < 1:
         return False
 

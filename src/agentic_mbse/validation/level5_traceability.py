@@ -9,7 +9,7 @@ Checks that major elements (calc defs, part defs) have doc comments.
 import sys
 from typing import Any
 
-from agentic_mbse.sysml.syside_adapter import SysideAdapter
+from agentic_mbse.sysml.syside_adapter import SysideAdapter, collect_view
 
 try:
     from .common import (
@@ -49,9 +49,11 @@ def has_doc_comment(element) -> bool:
     """
     # Check owned_elements for Comment or Documentation
     if hasattr(element, "owned_elements"):
-        for owned in element.owned_elements:
+        for owned in collect_view(element.owned_elements):
             # Check if it's a Comment or Documentation element
-            if SysideAdapter.is_instance(owned, "Comment") or SysideAdapter.is_instance(owned, "Documentation"):
+            if SysideAdapter.is_instance(owned, "Comment") or SysideAdapter.is_instance(
+                owned, "Documentation"
+            ):
                 return True
     return False
 

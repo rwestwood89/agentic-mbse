@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -16,6 +17,7 @@ from agentic_mbse.sysml.reference_use import (
 from agentic_mbse.sysml.syside_adapter import SysideAdapter, get_syside
 
 syside = get_syside()
+CANDIDATE = version("syside") == "0.11.0"
 
 _LIBRARY = """\
 package IdentityContractLib {
@@ -83,7 +85,7 @@ def _redefinition_facts(
 ) -> dict[tuple[str, str, bool], tuple[UUID, UUID, UUID]]:
     result: dict[tuple[str, str, bool], tuple[UUID, UUID, UUID]] = {}
     for feature in model.elements(syside.Feature, include_subtypes=True):
-        for relationship in getattr(feature, "owned_redefinitions", ()) or ():
+        for relationship in feature.owned_redefinitions.collect():
             redefined = relationship.redefined_feature
             redefining = relationship.redefining_feature
             assert redefined is not None
@@ -108,9 +110,7 @@ def test_named_element_ids_and_resolved_referents_are_exact(tmp_path: Path) -> N
     assert all(element_id.version == 5 for element_id in named_ids.values())
 
     checked = 0
-    for expression in model.elements(
-        syside.FeatureReferenceExpression, include_subtypes=True
-    ):
+    for expression in model.elements(syside.FeatureReferenceExpression, include_subtypes=True):
         referent = getattr(expression, "referent", None)
         qualified_name = getattr(referent, "qualified_name", None)
         if qualified_name is None:
@@ -131,17 +131,13 @@ def test_chain_and_typing_surfaces_retain_exact_endpoint_ids(tmp_path: Path) -> 
     model = _load(_write_fixture(tmp_path / "chain"))
     named_ids = _named_ids(model)
 
-    chains = list(
-        model.elements(syside.FeatureChainExpression, include_subtypes=True)
-    )
+    chains = list(model.elements(syside.FeatureChainExpression, include_subtypes=True))
     chain = next(
         expression
         for expression in chains
-        if str(getattr(expression.target_feature, "qualified_name", "")).endswith(
-            "::reading"
-        )
+        if str(getattr(expression.target_feature, "qualified_name", "")).endswith("::reading")
     )
-    root_expression = chain.operands[0]
+    root_expression = chain.operands.collect()[0]
     root = root_expression.referent
     leaf = chain.target_feature
     assert UUID(str(root.element_id)) == named_ids[str(root.qualified_name)]
@@ -161,11 +157,12 @@ def test_chain_and_typing_surfaces_retain_exact_endpoint_ids(tmp_path: Path) -> 
         for usage in model.elements(syside.PartUsage, include_subtypes=True)
         if getattr(usage, "name", None) == "station"
     )
-    explicit_typing = next(iter(station.owned_typings))
+    explicit_typing = next(iter(station.owned_typings.collect()))
     typed_definition = explicit_typing.type
-    assert UUID(str(typed_definition.element_id)) == named_ids[
-        "IdentityContractLib::SpecializedStation"
-    ]
+    assert (
+        UUID(str(typed_definition.element_id))
+        == named_ids["IdentityContractLib::SpecializedStation"]
+    )
 
 
 def test_authored_and_implied_redefinitions_use_stable_endpoints(
@@ -188,6 +185,12 @@ def test_authored_and_implied_redefinitions_use_stable_endpoints(
         )
         assert first_redefining.version == 5
         assert first_redefined.version == 5
-        assert first_relationship.version == 4
-        assert second_relationship.version == 4
-        assert first_relationship != second_relationship
+        # The named endpoints are the identity used by code generation on both
+        # readers. The relationship itself became repeatable in the candidate.
+        if CANDIDATE:
+            assert first_relationship.version == 5
+            assert first_relationship == second_relationship
+        else:
+            assert first_relationship.version == 4
+            assert second_relationship.version == 4
+            assert first_relationship != second_relationship

@@ -16,7 +16,7 @@ from typing import Any
 
 from agentic_mbse.sysml.binding import extract_bindings
 from agentic_mbse.sysml.reference_use import ExactReferenceUse
-from agentic_mbse.sysml.syside_adapter import SysideAdapter
+from agentic_mbse.sysml.syside_adapter import SysideAdapter, collect_view
 from agentic_mbse.sysml.types import (
     Severity,
     ValidationCode,
@@ -233,7 +233,7 @@ def _extract_input_features(calc_def: Any) -> list[Any]:
     if not hasattr(calc_def, "owned_members"):
         return inputs
 
-    for member in calc_def.owned_members:
+    for member in collect_view(calc_def.owned_members):
         # Check if this is a feature (attribute or reference)
         # Note: calc def parameters can be ReferenceUsage or AttributeUsage
         if not (

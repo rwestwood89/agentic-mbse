@@ -6,12 +6,13 @@ implied (by position) or explicit. These tests pin what SysIDE 0.8.4 actually do
 de-risk flags R1-R6 in `.project/completed/20261018_positional-binding-check/design.md`. Findings and
 their consequences for the design are in `learning-findings.md` beside it.
 
-Every test asserts observed behavior, including where the design's rule tolerates either
-answer, so a SysIDE upgrade that changes any of it fails here first.
+Pin each diagnostic on the 0.11.0 trial too. It rejects some inputs that shadow
+inherited names. Inspect the rejected model to check its positional binding separately.
 """
 
 from __future__ import annotations
 
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -20,10 +21,13 @@ import pytest
 from agentic_mbse.sysml.syside_adapter import SysideAdapter, get_syside
 
 syside = get_syside()
+CANDIDATE = version("syside") == "0.11.0"
 
 SUB = "calc def Sub { in a : Real; in b : Real; return r : Real = a - b; }"
 ADD = "calc def Add { in p : Real; in q : Real; return r : Real = p + q; }"
 LE = "constraint def Le { in x : Real; in lim : Real; x <= lim }"
+
+SHADOW_ERRORS = ["namespace-distinguishability"] if CANDIDATE else []
 
 Redef = tuple[str, bool]
 """One resolved redefinition: (target qualified name, is_implied)."""
@@ -33,8 +37,12 @@ def _source(body: str) -> str:
     return f"package P {{ private import ScalarValues::*; {SUB} {ADD} {LE} {body} }}"
 
 
-def _load(body: str) -> Any:
-    """Load a model that SysIDE accepts without errors."""
+def _load(body: str, *, shadows: bool = False) -> Any:
+    """Require clean loading except for known shadowing on the trial reader."""
+    if shadows and CANDIDATE:
+        model, codes = _load_rejected(body)
+        assert codes == ["namespace-distinguishability"]
+        return model
     model, _ = syside.load_model(sysml_source=_source(body))
     return model
 
@@ -72,13 +80,19 @@ def _shape(owner: Any) -> list[tuple[str | None, list[Redef]]]:
     return [(f.declared_name, _redefinitions(f)) for f in _inputs(owner)]
 
 
-def _calc_c(body: str) -> Any:
-    return _owner(_load(f"part q {{ calc c : Sub {{ {body} }} }}"), syside.CalculationUsage, "c")
+def _calc_c(body: str, *, shadows: bool = False) -> Any:
+    return _owner(
+        _load(f"part q {{ calc c : Sub {{ {body} }} }}", shadows=shadows),
+        syside.CalculationUsage,
+        "c",
+    )
 
 
-def _native_value(body: str) -> Any:
+def _native_value(body: str, *, shadows: bool = False) -> Any:
     """Native SysIDE value of `c.r` for `calc c : Sub { body }` (intended answer: 10 - 3 = 7)."""
-    model = _load(f"part q {{ calc c : Sub {{ {body} }} attribute v : Real = c.r; }}")
+    model = _load(
+        f"part q {{ calc c : Sub {{ {body} }} attribute v : Real = c.r; }}", shadows=shadows
+    )
     q = _owner(model, syside.PartUsage, "q")
     (v,) = [f for f in q.owned_features.collect() if f.name == "v"]
     value, _ = syside.Compiler().evaluate_feature(v, scope=q, stdlib=model.lib)
@@ -90,7 +104,7 @@ def _native_value(body: str) -> Any:
 
 def test_r1a_mixed_spelling_gives_b_an_implied_redefinition_of_sub_a() -> None:
     """B2 holds: `b` implicitly redefines `Sub::a` although `:>> a` explicitly redefines it."""
-    c = _calc_c("in b = 3; in :>> a = 10;")
+    c = _calc_c("in b = 3; in :>> a = 10;", shadows=True)
     assert _shape(c) == [
         ("b", [("P::Sub::a", True)]),
         (None, [("P::Sub::a", False)]),
@@ -99,7 +113,7 @@ def test_r1a_mixed_spelling_gives_b_an_implied_redefinition_of_sub_a() -> None:
 
 def test_r1a_mixed_spelling_leaves_sub_b_unbound_and_native_evaluation_yields_nothing() -> None:
     """Both inputs land on `Sub::a`; nothing binds `Sub::b`, so `a - b` has no value."""
-    assert _native_value("in b = 3; in :>> a = 10;") is None
+    assert _native_value("in b = 3; in :>> a = 10;", shadows=True) is None
 
 
 def test_r1_reversed_fully_implicit_swaps_both_targets_and_evaluates_to_minus_7() -> None:
@@ -141,7 +155,7 @@ def test_r1_deliberate_rename_first_leaves_the_next_input_on_its_own_position() 
 
 def test_r1_owned_redefinitions_also_lists_implied_redefinitions() -> None:
     """D3 reads `heritage`; `owned_redefinitions` reports the same set, implied included."""
-    for f in _inputs(_calc_c("in b = 3; in :>> a = 10;")):
+    for f in _inputs(_calc_c("in b = 3; in :>> a = 10;", shadows=True)):
         owned = [
             (str(r.redefined_feature.qualified_name), r.is_implied)
             for r in f.owned_redefinitions.collect()
@@ -220,7 +234,7 @@ def test_r2_omitting_the_subject_puts_the_first_input_on_the_subject_and_is_an_e
         "requirement def R { subject v; in lo : Real; in hi : Real; } "
         "part q { requirement r0 : R { in hi = 3; in lo = 1; } }"
     )
-    assert codes == ["requirement-usage-subject-parameter-position"]
+    assert codes == SHADOW_ERRORS + ["requirement-usage-subject-parameter-position"]
     assert _shape(_owner(model, syside.RequirementUsage, "r0")) == [
         ("hi", [("P::R::v", True), ("Requirements::RequirementCheck::subj", True)]),
         ("lo", [("P::R::lo", True)]),
@@ -238,7 +252,7 @@ def test_r2_an_actor_or_stakeholder_also_counts_toward_positions(keyword: str) -
         f"part def V; requirement def R {{ subject v : V; {keyword} d; in lo : Real; in hi : Real; }} "
         "part q { requirement r : R { subject v : V; in hi = 3; in lo = 1; } }"
     )
-    assert codes == ["type-error"]
+    assert codes == SHADOW_ERRORS + ["type-error"]
     assert _shape(_owner(model, syside.RequirementUsage, "r"))[1:] == [
         ("hi", [("P::R::d", True)]),
         ("lo", [("P::R::lo", True)]),
@@ -319,7 +333,7 @@ def test_r4_positions_count_an_out_parameter_and_syside_rejects_the_model() -> N
         "calc def O { out o : Real; in a : Real; in b : Real; } "
         "part q { calc u : O { in a = 1; in b = 2; } }"
     )
-    assert codes == ["redefinition-direction-conformance"]
+    assert codes == SHADOW_ERRORS + ["redefinition-direction-conformance"]
     assert _shape(_owner(model, syside.CalculationUsage, "u")) == [
         ("a", [("P::O::o", True)]),
         ("b", [("P::O::a", True)]),
@@ -351,7 +365,7 @@ def test_r5_anonymous_and_by_name_inputs_have_no_declared_name() -> None:
 
 
 def test_r5_an_inherited_input_that_is_not_redeclared_is_not_an_owned_feature() -> None:
-    c = _calc_c("in b = 3;")
+    c = _calc_c("in b = 3;", shadows=True)
     assert [str(f.qualified_name) for f in c.owned_features.collect()] == ["P::q::c::b"]
     inherited_inputs = sorted(
         str(f.qualified_name)
