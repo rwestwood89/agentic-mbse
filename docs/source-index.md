@@ -22,7 +22,7 @@ The index holds two shapes of entry under `## Primary Sources`: hand-curated ent
 - **Validation**: {how used for validation, or "N/A"}
 
 ### {Registered Source Title}
-- **Type**: {url | local_pdf}
+- **Type**: {url | local_pdf | local_zip}
 - **Location**: knowledge/sources/{slug}/
 - **Use for**: {what it establishes, and which question it serves}
 - **Validation**: {how a reader checks its numbers against it}
@@ -57,8 +57,9 @@ Neither shape is written by hand. `/manage-sources` adds and removes both throug
 
 | Type | Description | How Commands Use It |
 |---|---|---|
-| `url` | A web page or online PDF, captured with its raw copy and hashes | Read `output.md` under Location; cite the Location; weigh the Caveat |
+| `url` | A web page, online PDF or supported data release, captured with its raw copy and hashes | Read `output.md` under Location; cite the Location; weigh the Caveat |
 | `local_pdf` | A PDF from this machine, captured with its raw copy and hashes | Same as `url` |
+| `local_zip` | A local ZIP data release with a member inventory | Check the member digest in `output.md` against the file inside the original ZIP in `knowledge/raw/` before using the data |
 
 A registered entry also carries **Caveat** and an `#### Extended Metadata` block (origin, Source ID, hashes, date). An unattended batch caller registers entries of type `documentation` with empty Use for and Validation; they are registered all the same. `agentic-mbse research sources` lists every entry labelled registered or hand-curated.
 

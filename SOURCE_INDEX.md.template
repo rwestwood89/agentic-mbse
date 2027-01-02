@@ -6,7 +6,7 @@ Commands read this file to discover what references are available for research a
 ## Primary Sources
 
 <!-- Add and remove sources with /manage-sources (see "Adding New Sources" below). Each source has: -->
-<!-- - **Type**: codebase | documentation | database | reference for a hand-curated entry; url | local_pdf for a registered one -->
+<!-- - **Type**: codebase | documentation | database | reference for a hand-curated entry; url | local_pdf | local_zip for a registered one -->
 <!-- - **Location**: Absolute or relative path, or URL; a registered source's is knowledge/sources/<slug>/ -->
 <!-- - **Use for**: What questions this source answers -->
 <!-- - **Validation**: How it's used for validation (or N/A) -->
@@ -50,7 +50,7 @@ If this file is empty or missing, commands will:
 ## Adding New Sources
 
 Add, edit and remove sources with `/manage-sources`. It makes every change through `agentic-mbse research`, which checks each source and takes a lock a hand edit does not:
-1. A web page, an online PDF or a PDF on this machine is registered with `agentic-mbse research register`, which captures a copy into `knowledge/sources/`
+1. A web page, a supported online data file, a PDF or a local ZIP is registered with `agentic-mbse research register`, which captures a copy into `knowledge/sources/`
 2. Any other source becomes a hand-curated entry with `agentic-mbse research add-entry`
 3. `agentic-mbse research retire` and `remove-entry` take them out again, and `agentic-mbse research sources` lists them all
 4. Changes take effect on the next command run

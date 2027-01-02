@@ -56,7 +56,7 @@ _COMMENT_RE = re.compile(re.escape(COMMENT_OPENER) + r".*?(?:-->|\Z)", re.DOTALL
 _FIELD_RE = re.compile(r"^- \*\*(?P<name>[^*]+)\*\*:(?P<value>.*)$", re.MULTILINE)
 _SLUG_RE = re.compile(re.escape(SOURCES_PREFIX) + r"(?P<slug>[^/\s]+)")
 
-_ORIGIN_LABELS = {"url": "Source URL", "local_pdf": "Origin Path"}
+_ORIGIN_LABELS = {"url": "Source URL", "local_pdf": "Origin Path", "local_zip": "Origin Path"}
 
 
 @dataclass(frozen=True)
@@ -219,7 +219,7 @@ def render_seam_block(
     *,
     title: str,
     slug: str,
-    source_kind: Literal["url", "local_pdf"],
+    source_kind: Literal["url", "local_pdf", "local_zip"],
     origin: str,
     use_for: str,
     validation: str,
@@ -231,7 +231,7 @@ def render_seam_block(
 ) -> str:
     """The index block for a source an agent or operator registered, with its prose and provenance.
 
-    `origin` is the URL for a `url` source and the input path for a `local_pdf`
+    `origin` is the URL for a `url` source and the input path for a local PDF or ZIP
     one. The raw SHA-256 is the source id: a source's identity is the digest of
     its raw bytes as fetched. Raises ValueError when a prose field or the origin
     is blank.

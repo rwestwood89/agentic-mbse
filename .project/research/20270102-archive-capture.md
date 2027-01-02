@@ -1,0 +1,13 @@
+# Preserve data releases for independent checks
+
+Date 2 January 2027. Engineering decision by Codex for the dc3 field yield comparison.
+
+A plant capacity number and an annual generation number come from separate government workbooks. Each ZIP contains multiple files. Register the original ZIP and record the uncompressed size and SHA-256 digest of every regular file inside. This gives a reproducible reference to the precise sheet source without extracting archive paths or treating the workbooks as text. The [inventory](../../src/agentic_mbse/extraction/zip_inventory.py) rejects malformed, truncated, empty, oversized and ambiguous releases. The [guide](../../docs/research-seam.md) gives the limits. Opening a workbook and interpreting its cells are consumer tasks. It never evaluates formulas, runs embedded code or opens nested archives. It makes no licensing determination.
+
+A URL with a supported ZIP media type has the usual URL identity and a raw.zip artifact. Use local_zip when a copy is already available. In the dc3 run the toolkit HTTP client received 403 on the EIA generator survey. Both public releases had already downloaded successfully via curl. Registering those exact copies preserved the original filenames and recorded their URLs in the validation notes. The generator ZIP had 13 members and the operations ZIP had three. The dc3 source verifier found zero faults. The registered 2025 files have digests starting with 2b27929d26cc and 1bff7092a86f respectively.
+
+A guard scanning only the response and its inventory cannot rule out a hold-out match in a workbook. Refuse archive intake whenever the project configures a guard. This applies to both source paths. A second local input with different bytes must also have a different filename. Reject a conflicting path before any rollback can remove the earlier copy. Deduplication still recognizes identical document bytes.
+
+The first test run lacked Pandoc on PATH. The full suite also found an example that expected explicit calculation specialization to be generated. The [operator guide](../../docs/patterns/semantic-operators.md) now separates native acceptance from the generator refusal and gives a tested standalone alternative. The public flag list, registered source tables and project template now describe the third source kind.
+
+With Pandoc 3.1.3 and sysml-codegen fc51491a on PATH the unpaid run passed 3,722 tests and skipped three, excluding 17 slow or corpus cases. Six existing process warnings remain. A subsequent annotation fixes type narrowing in CLI selection. The seven modified Python modules pass mypy with silent follow-imports. Ruff passes all edited Python. All 81 CLI, local ZIP and shipped contract tests passed after the annotation.

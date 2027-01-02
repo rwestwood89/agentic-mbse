@@ -19,6 +19,7 @@ from typing import Any, get_args
 
 from agentic_mbse.research import (
     LocalPdfSource,
+    LocalZipSource,
     RegistrationError,
     RegistrationResult,
     SourceMetadata,
@@ -156,9 +157,13 @@ def _register(args: argparse.Namespace) -> int:
     if args.run_dir is not None and not is_run_dir(args.run_dir):
         _print_error(f"{args.run_dir} is not a run directory — no {RUN_META}")
         return EXIT_FAILURE
-    source = (
-        UrlSource(url=args.url) if args.url is not None else LocalPdfSource(path=args.local_pdf)
-    )
+    source: UrlSource | LocalZipSource | LocalPdfSource
+    if args.url is not None:
+        source = UrlSource(url=args.url)
+    elif args.local_zip is not None:
+        source = LocalZipSource(path=args.local_zip)
+    else:
+        source = LocalPdfSource(path=args.local_pdf)
     metadata = SourceMetadata(
         title=args.title, use_for=args.use_for, validation=args.validation, caveat=args.caveat
     )
@@ -347,6 +352,9 @@ def register_research_subcommands(subparsers: argparse._SubParsersAction) -> Non
     p = subs.add_parser("register", help="Capture and register one URL or local PDF")
     origin = p.add_mutually_exclusive_group(required=True)
     origin.add_argument("--url", help="URL to fetch and register")
+    origin.add_argument(
+        "--local-zip", type=Path, help="Inventory and register a local ZIP data release"
+    )
     origin.add_argument("--local-pdf", type=Path, help="Local PDF to register")
     p.add_argument("--title", required=True, help="Title for the index entry and the slug")
     p.add_argument(

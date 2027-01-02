@@ -30,7 +30,11 @@ uv run agentic-mbse research register \
     --caveat "Conference preprint, open-access on EPFL infoscience; not the journal version."
 ```
 
-Or `--local-pdf path/to/file.pdf` instead of `--url`. A URL needs the web extra, `agentic-mbse[web]`.
+For a local PDF use `--local-pdf path/to/file.pdf` instead of `--url`. A URL needs the web extra, `agentic-mbse[web]`.
+
+Use `--local-zip path/to/release.zip` for an already downloaded data release. Keep its original public URL in the validation text. A ZIP URL also works when the server returns application/zip or application/x-zip-compressed. Registration stores the original bytes and a list of member names, sizes and hashes. It leaves the files inside the archive. Verify the relevant member before reading a table. Projects with a configured hold-out guard refuse ZIP registration because scanning compressed bytes cannot clear member content.
+
+The inventory accepts up to 2,048 entries totaling at most 256 MiB of uncompressed content, stored or deflated. It reads each regular file once in memory in chunks without interpreting nested archives. A different local document with the same filename cannot replace an existing raw copy. Give the new input a distinct filename.
 
 The three prose flags are required and there is no default for them. An index entry that cannot say what a source is for, how to check its numbers, and what limits its authority is not worth writing, so the operation refuses rather than writing a blank one.
 

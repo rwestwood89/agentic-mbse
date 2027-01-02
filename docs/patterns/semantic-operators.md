@@ -92,9 +92,11 @@ calc usage my_calc : AdvancedCalculation {
 **AST Result:** Creates entry in `owned_redefinitions` list
 **Use Case:** Type specialization within hierarchies, usage-based dataflow
 
-### Correct Use Case: Type Specialization (Within Hierarchy)
+### Calculation specialization in SysML
 
-<!-- @tool-example -->
+The parser accepts this example. Generated studies refuse explicit calculation specialization because the inherited parameters and defaults can be lost. For a generated variant, declare a separate calculation with all its inputs and outputs. Part specialization remains available.
+
+<!-- @tool-example fails="SI_EVIDENCE_INCOMPLETE" -->
 ```sysml
 // Base calc def
 calc def BaseCalculation {
@@ -441,22 +443,23 @@ modules:
 **AST Result:** Creates entry in `owned_redefinitions` list
 **Code Generation Use:** Type resolution, inheritance, structural analysis
 
+<!-- @tool-example -->
 ```sysml
-// Library definition
-calc def BaseCalculation {
-    in input : Real;
-    in config : Real;
-    out output : Real;
+calc def Scale {
+    in x : Real;
+    in factor : Real default 2.0;
+    return result : Real = x * factor;
 }
-
-// Design specialization
-calc def ExtendedCalculation :>> BaseCalculation {
-    // REDEFINITION: Structural specialization
-    in input :>> BaseCalculation::input;  // "This IS that parameter"
+part system {
+    attribute level : Real = 4.0;
+    calc triple : Scale {
+        in :>> factor = 3.0;
+        in :>> x = level;
+    }
 }
 ```
 
-A check on `output` (an `assert constraint`) does not go in the specialized calc def; the code generator refuses an assert inside a calculation. Put it on the part that uses the calc; see [Constraint Syntax Requirements](#constraint-syntax-requirements).
+Here the usage binds each input by name and supplies a new factor. The definition stays the same. Put any assertion on the part that uses the calculation. See [Constraint Syntax Requirements](#constraint-syntax-requirements).
 
 ### Decision Matrix: Binding vs Redefinition
 
@@ -464,7 +467,7 @@ A check on `output` (an `assert constraint`) does not go in the specialized calc
 |----------|----------|---------|--------------|
 | Connect calc outputs to inputs (runtime) | `=` | FeatureChainExpression | Pipeline config, dataflow |
 | Declare parameter identity (structural) | `:>>` | Redefinition | Type checking, inheritance |
-| Specialize calc def | `:>>` | Redefinition | Module variants |
+| Specialize calc def | `:>` | Specialization | Refused. Declare each calculation separately. |
 | Default parameter value | `default :=` | FeatureValue (is_default=True) | Input templates |
 | Fixed computed value | `=` | FeatureValue (is_default=False) | Implementation logic |
 
@@ -523,10 +526,10 @@ What are you doing?
 |   -> Use `default :=` (default value)
 |
 |-- Specializing a calc def within type hierarchy?
-|   -> Use `:>>` on CALC DEF declaration (inheritance)
+|   -> Use a standalone calc def for each generated variant
 |
 |-- Specializing a type definition?
-|   -> Use `:>` (subsetting)
+|   -> Use `:>` for part specialization
 |
 |-- Setting a computed/fixed value?
 |   -> Use `=` (binding)

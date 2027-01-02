@@ -12,7 +12,7 @@ from urllib.parse import urlsplit, urlunsplit
 IndexProfile = Literal["seam", "batch"]
 
 #: Kinds the registry defines itself; a keyed source must name another.
-REGISTRY_KINDS = frozenset({"url", "local_pdf"})
+REGISTRY_KINDS = frozenset({"url", "local_pdf", "local_zip"})
 
 #: Fields every manifest row carries, plus the two origin fields of the registry's own kinds.
 #: A keyed source's key field must not overwrite any of them.
@@ -62,12 +62,11 @@ class UrlSource:
 
 
 @dataclass(frozen=True)
-class LocalPdfSource:
-    """A PDF already on this machine, handed in by an operator."""
+class _LocalSource:
+    """A file already on this machine. The origin path records what was supplied."""
 
     path: Path
 
-    kind: ClassVar[Literal["local_pdf"]] = "local_pdf"
     index_profile: ClassVar[IndexProfile] = "seam"
 
     @property
@@ -85,6 +84,16 @@ class LocalPdfSource:
     @property
     def row_extras(self) -> dict[str, str]:
         return {"origin_path": str(self.path)}
+
+
+@dataclass(frozen=True)
+class LocalPdfSource(_LocalSource):
+    kind: ClassVar[Literal["local_pdf"]] = "local_pdf"
+
+
+@dataclass(frozen=True)
+class LocalZipSource(_LocalSource):
+    kind: ClassVar[Literal["local_zip"]] = "local_zip"
 
 
 @dataclass(frozen=True)
@@ -134,7 +143,7 @@ class KeyedFileSource:
         return {self.key_field: self.key}
 
 
-Source = UrlSource | LocalPdfSource | KeyedFileSource
+Source = UrlSource | LocalPdfSource | LocalZipSource | KeyedFileSource
 
 
 @dataclass(frozen=True)

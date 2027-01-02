@@ -55,7 +55,13 @@ _PDF_CONTENT_TYPES = frozenset(
 )
 
 
-DATA_TYPES = {"application/json": "json", "text/plain": "txt", "text/csv": "csv"}
+DATA_TYPES = {
+    "application/json": "json",
+    "text/plain": "txt",
+    "text/csv": "csv",
+    "application/zip": "zip",
+    "application/x-zip-compressed": "zip",
+}
 
 
 def _literal_document(
@@ -73,7 +79,12 @@ def _literal_document(
     digest = compute_source_hash(fetched.content)
     dest = directory or Path.cwd() / f"data-{digest[:16]}"
     try:
-        text = fetched.text()
+        if extension == "zip":
+            from agentic_mbse.extraction.zip_inventory import document
+
+            text = document(fetched.content)
+        else:
+            text = fetched.text()
         if not text.strip() or "\x00" in text:
             raise ValueError("empty or binary response")
         if kind == "application/json":
@@ -86,13 +97,17 @@ def _literal_document(
         return ExtractionResult(
             success=False, output_dir=dest, error=f"Invalid {kind} response: {exc}"
         )
-    fence = "`" * max(3, 1 + max((len(m) for m in re.findall(r"`+", text)), default=0))
-    body = f"{fence}{extension}\n{text}" + ("" if text.endswith("\n") else "\n") + fence + "\n"
+    if extension == "zip":
+        body, backend = text, "zip-inventory"
+    else:
+        fence = "`" * max(3, 1 + max((len(m) for m in re.findall(r"`+", text)), default=0))
+        body = f"{fence}{extension}\n{text}" + ("" if text.endswith("\n") else "\n") + fence + "\n"
+        backend = "literal-data"
     header = (
         ""
         if no_frontmatter
         else build_frontmatter(
-            source=fetched.final_url, source_type="url", backend="literal-data", content_hash=digest
+            source=fetched.final_url, source_type="url", backend=backend, content_hash=digest
         )
         + "\n\n"
     )
@@ -107,7 +122,7 @@ def _literal_document(
         success=True,
         output_dir=dest,
         markdown_path=output,
-        backend_used="literal-data",
+        backend_used=backend,
         char_count=metrics.char_count,
     )
 

@@ -655,3 +655,89 @@ def test_csv_is_literal_and_preserves_raw_encoding(tmp_path):
     assert result.backend_used == "literal-data"
     assert result.markdown_path.read_text().startswith("```csv\ntempérature,puissance")
     assert (tmp_path / "raw.csv").read_bytes() == data
+
+
+def survey(entries):
+    from io import BytesIO
+    from zipfile import ZIP_DEFLATED, ZipFile
+
+    handle = BytesIO()
+    with ZipFile(handle, "w", compression=ZIP_DEFLATED) as z:
+        for name, body in entries:
+            z.writestr(name, body)
+    return handle.getvalue()
+
+
+@pytest.mark.parametrize("kind", ["application/zip", "application/x-zip-compressed"])
+def test_listing_only(tmp_path, kind):
+    raw = survey(
+        [("sheets/", b""), ("sheets/file ```.xlsx", b"no parsing"), ("table.csv", b"\x00\xff")]
+    )
+    response = FetchResult(raw, "https://example.com/survey", kind)
+    with patch("agentic_mbse.extraction.web_backend.fetch_url", return_value=response):
+        result = extract_web_content(response.final_url, output_dir=tmp_path, save_source=True)
+    assert result.success
+    assert (tmp_path / "raw.zip").read_bytes() == raw
+    assert not (tmp_path / "sheets").exists()
+    text = result.markdown_path.read_text()
+    assert "no parsing" not in text and "````json" in text
+    items = json.loads(text.split("````json\n")[1].split("\n````")[0])
+    assert items == [
+        {
+            "name": "sheets/file ```.xlsx",
+            "bytes": 10,
+            "sha256": hashlib.sha256(b"no parsing").hexdigest(),
+        },
+        {"name": "table.csv", "bytes": 2, "sha256": hashlib.sha256(b"\x00\xff").hexdigest()},
+    ]
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b"not a zip",
+        survey([]),
+        survey([("dir/", b"")]),
+        survey([("../x", b"x")]),
+        survey([("a\\b", b"")]),
+        survey([("/x", b"")]),
+        survey([("file", b"a"), ("FILE", b"b")]),
+        survey([("bad\nname", b"")]),
+        survey([("empty.csv", b"")]),
+    ],
+    ids=[
+        "invalid",
+        "empty",
+        "directory",
+        "parent",
+        "backslash",
+        "absolute",
+        "repeated",
+        "control",
+        "no data",
+    ],
+)
+def test_zip_rejections(tmp_path, raw):
+    response = FetchResult(raw, "https://example.com/survey", "application/zip")
+    with patch("agentic_mbse.extraction.web_backend.fetch_url", return_value=response):
+        result = extract_web_content(response.final_url, output_dir=tmp_path, save_source=True)
+    assert not result.success and not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("limit", ["MAX_FILES", "MAX_EXPANDED"])
+def test_inventory_limits_apply_to_the_archive(monkeypatch, limit):
+    from agentic_mbse.extraction import zip_inventory
+
+    monkeypatch.setattr(zip_inventory, limit, 1)
+    with pytest.raises(ValueError, match="limit"):
+        zip_inventory.inventory(survey([("a", b"A"), ("b", b"B")]))
+
+
+def test_inventory_checks_contents():
+    from agentic_mbse.extraction.zip_inventory import inventory
+
+    data = bytearray(survey([("file", b"bill of materials")]))
+    # Damage the advertised checksum in the central directory.
+    data[data.index(b"PK\x01\x02") + 16] ^= 1
+    with pytest.raises(ValueError, match="invalid ZIP"):
+        inventory(bytes(data))

@@ -29,6 +29,7 @@ from agentic_mbse.research.capture import (
     web_capture_available,
 )
 from agentic_mbse.research.holdout import (
+    NO_HOLDOUT_GUARD,
     HoldoutGuard,
     HoldoutGuardError,
     HoldoutHit,
@@ -245,6 +246,8 @@ def _pre_capture_refusal(
     if opening:
         return _precondition_failed(f"{', '.join(opening)} must not open an HTML comment")
     staged = source.staged_input
+    if source.kind == "local_zip" and staged is not None and staged.suffix.lower() != ".zip":
+        return _precondition_failed("local ZIP must have a .zip extension")
     if staged is not None and not staged.is_file():
         return _precondition_failed(f"input file not found: {staged}")
     if not paths.index.is_file():
@@ -364,6 +367,13 @@ def _post_capture_refusal(
     """The hold-out scan of what was captured, then dedupe on the bytes as fetched."""
     try:
         hit = _captured_holdout_hit(captured, guard)
+        if (
+            hit is None
+            and captured.raw_artifact.suffix.lower() == ".zip"
+            and guard is not NO_HOLDOUT_GUARD
+        ):
+            # A term scan over compressed bytes cannot clear the member contents.
+            raise HoldoutGuardError("ZIP member content requires a guard-aware reader")
     except HoldoutGuardError as fault:
         # The capture is spent, so the refusal carries its source id and counts against
         # the run's max_captures.
@@ -439,6 +449,12 @@ def _commit(
         source_dir = paths.sources / slug
         staged = source.staged_input
         raw_copy = paths.raw / staged.name if staged is not None else None
+        if raw_copy is not None and (raw_copy.exists() or raw_copy.is_symlink()):
+            return RegistrationResult(
+                outcome="precondition_failed",
+                reason=f"raw copy already exists: {raw_copy}",
+                source_id=captured.source_id,
+            )
         manifest_mark = mark_manifest(paths)
         added = date.today()
 

@@ -11,6 +11,7 @@ from agentic_mbse.research.register import RegistrationError, RegistrationResult
 from agentic_mbse.research.sources import (
     KeyedFileSource,
     LocalPdfSource,
+    LocalZipSource,
     SourceMetadata,
     UrlSource,
 )
@@ -20,6 +21,7 @@ __all__ = [
     "HoldoutMatch",
     "KeyedFileSource",
     "LocalPdfSource",
+    "LocalZipSource",
     "RegistrationError",
     "RegistrationResult",
     "RegistryPaths",
