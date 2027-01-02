@@ -141,6 +141,8 @@ Use `--local-pdf <path>` instead of `--url` for a file already on disk. `--run` 
 
 Use `--local-zip path/to/release.zip` for an already downloaded data release. Keep its original public URL in the validation text. A ZIP URL also works when the server returns application/zip or application/x-zip-compressed. Registration stores the original bytes and a list of member names, sizes and hashes. It leaves the files inside the archive. Verify the relevant member before reading a table. Projects with a configured hold-out guard refuse ZIP registration because scanning compressed bytes cannot clear member content.
 
+Use the same `--local-zip` option for a local XLSX or XLSM workbook. Keep its original suffix. A URL can serve a workbook with the corresponding Excel media type or as a generic binary download. The inventory identifies worksheets by name, visibility and part path and preserves every member digest. Read the required rows separately from the saved bytes. Macros and formulas are never run. The ZIP hold-out restriction applies to workbooks too.
+
 It prints JSON, and exits 0 only for `registered`. Read the `outcome`:
 
 | Outcome | What to do |

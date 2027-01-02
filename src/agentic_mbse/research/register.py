@@ -246,8 +246,12 @@ def _pre_capture_refusal(
     if opening:
         return _precondition_failed(f"{', '.join(opening)} must not open an HTML comment")
     staged = source.staged_input
-    if source.kind == "local_zip" and staged is not None and staged.suffix.lower() != ".zip":
-        return _precondition_failed("local ZIP must have a .zip extension")
+    if (
+        source.kind == "local_zip"
+        and staged is not None
+        and staged.suffix.lower() not in (".zip", ".xlsx", ".xlsm")
+    ):
+        return _precondition_failed("local ZIP must have a .zip, .xlsx or .xlsm extension")
     if staged is not None and not staged.is_file():
         return _precondition_failed(f"input file not found: {staged}")
     if not paths.index.is_file():
@@ -369,7 +373,7 @@ def _post_capture_refusal(
         hit = _captured_holdout_hit(captured, guard)
         if (
             hit is None
-            and captured.raw_artifact.suffix.lower() == ".zip"
+            and captured.raw_artifact.suffix.lower() in (".zip", ".xlsx", ".xlsm")
             and guard is not NO_HOLDOUT_GUARD
         ):
             # A term scan over compressed bytes cannot clear the member contents.

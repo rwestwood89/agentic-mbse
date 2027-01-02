@@ -33,7 +33,16 @@ STAGED_INPUT_DIR = ".rawin"
 _EXTRACT_FLAGS = ("--save-source",)
 
 _FRONTMATTER_HASH_RE = re.compile(r'^content_hash_sha256: "([0-9a-f]{64})"', re.MULTILINE)
-_STORED_RAW_NAMES = ("raw.html", "raw.pdf", "raw.json", "raw.txt", "raw.csv", "raw.zip")
+_STORED_RAW_NAMES = (
+    "raw.html",
+    "raw.pdf",
+    "raw.json",
+    "raw.txt",
+    "raw.csv",
+    "raw.zip",
+    "raw.xlsx",
+    "raw.xlsm",
+)
 
 
 @dataclass(frozen=True)

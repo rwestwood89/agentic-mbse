@@ -59,7 +59,7 @@ Neither shape is written by hand. `/manage-sources` adds and removes both throug
 |---|---|---|
 | `url` | A web page, online PDF or supported data release, captured with its raw copy and hashes | Read `output.md` under Location; cite the Location; weigh the Caveat |
 | `local_pdf` | A PDF from this machine, captured with its raw copy and hashes | Same as `url` |
-| `local_zip` | A local ZIP data release with a member inventory | Check the member digest in `output.md` against the file inside the original ZIP in `knowledge/raw/` before using the data |
+| `local_zip` | A local ZIP release or XLSX or XLSM workbook with a member inventory | Check the member digest in `output.md` against the file inside the original ZIP in `knowledge/raw/` before using the data |
 
 A registered entry also carries **Caveat** and an `#### Extended Metadata` block (origin, Source ID, hashes, date). An unattended batch caller registers entries of type `documentation` with empty Use for and Validation; they are registered all the same. `agentic-mbse research sources` lists every entry labelled registered or hand-curated.
 
