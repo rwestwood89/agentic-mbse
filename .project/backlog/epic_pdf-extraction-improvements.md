@@ -1,7 +1,7 @@
 # Epic: PDF Extraction Quality & Features
 
 **Epic ID**: EPIC-PDFV4-002
-**Status**: Items 1-4 complete and merged; Items 5-6 ready in backlog
+**Status**: Items 1–4 and 6 complete. Item 5 (OCR) ready.
 **Priority**: P1
 **Created**: 2026-03-01
 **Estimated Effort**: ~6 days
@@ -13,7 +13,7 @@
 
 ## Current delivery status
 
-Items 1-4 were completed, archived, and merged by March 6; only OCR and near-empty-section summarization remain. The original problem description below is historical. Checked criteria reflect archived implementation/test evidence. Three Item 1 corpus-outcome criteria remain unasserted because retained records do not prove their measurements; completed implementation is not being reopened by that evidence limit. The existing P1 priority is preserved.
+Items 1-4 were completed, archived, and merged by March 6. The [short section guard](../reports/2027-01-02-section-summaries.md) shipped on 2 January 2027. OCR remains. The original problem description below is historical. Checked criteria reflect archived implementation/test evidence. Three Item 1 corpus-outcome criteria remain unasserted because retained records do not prove their measurements; completed implementation is not being reopened by that evidence limit. The existing P1 priority is preserved.
 
 ## Executive Summary
 
@@ -247,7 +247,7 @@ This means IMGEXT-001 (table crops) and IMGEXT-003 (figures) collapse into a sin
 ### Item 6: Summarize Hallucination on Near-Empty Sections [< 0.5 day]
 
 **Type**: Bug fix
-**Status**: Ready
+**Status**: Complete with offline verification on 2 January 2027
 **Priority**: P2
 
 **Problem**: When `--summarize` generates INDEX.md, top-level sections that have almost no body text (just a heading before subsections begin) produce hallucinated conversational responses instead of summaries. The prompt sends near-empty content to Claude, which responds with things like "Which document are you referring to?" or "I don't see a specific document referenced."
@@ -262,9 +262,9 @@ This means IMGEXT-001 (table crops) and IMGEXT-003 (figures) collapse into a sin
 3. **Validation**: Re-run `--summarize` on Araiinejad paper and confirm zero hallucination lines.
 
 **Success Criteria**:
-- [ ] Sections with minimal body text (< ~50 chars excluding heading) produce no hallucinated text
-- [ ] Sections with real content still get proper summaries
-- [ ] No regression on the other 5 test corpus INDEX.md files
+- [x] Sections with minimal body text (< ~50 chars excluding heading) produce no hallucinated text
+- [x] Sections with sufficient text keep the same excerpt and summary route (mock responses). Live model quality remains unmeasured.
+- [x] Section titles, numbers and line ranges agree on the other five local indexes.
 
 **Dependencies**: None
 **Deliverables**: Updated `extraction/index.py` (`generate_summary()`), test for short-content guard
@@ -286,7 +286,7 @@ Item 4 (Equation region detection + crops)
 
 Item 5 (OCR) ← independent, can run in parallel with any item
 
-Item 6 (Summarize hallucination fix) ← independent, can run in parallel with any item
+Item 6 (Short section guard) complete
 ```
 
 **Critical Path**: Item 1 → Item 2 → Item 3 → Item 4 (6 days)

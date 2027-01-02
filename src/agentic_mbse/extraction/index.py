@@ -143,14 +143,14 @@ def _parse_unnumbered_sections(lines: list[str], max_depth: int) -> list[Section
     ``build_hierarchy``, ``format_index_md``, and ``read_section`` all work
     unchanged.
     """
-    _UNNUMBERED_RE = re.compile(r"^(#{2,6})\s+(.+)$")
+    unnumbered_re = re.compile(r"^(#{2,6})\s+(.+)$")
 
     # counters[depth] tracks the current counter at each depth (1-indexed depth)
     counters: list[int] = [0] * (max_depth + 1)
     sections: list[Section] = []
 
     for i, line in enumerate(lines):
-        m = _UNNUMBERED_RE.match(line)
+        m = unnumbered_re.match(line)
         if not m:
             continue
         hashes = m.group(1)
@@ -217,11 +217,34 @@ def build_hierarchy(sections: list[Section]) -> None:
 # ---------------------------------------------------------------------------
 
 
+_MIN_SUMMARY_CHARS = 50
+_SUMMARY_LINE_LIMIT = 500
+
+
+def _summary_body(title: str, lines: list[str], section_num: str) -> str:
+    """Count only body text while keeping the original excerpt for the prompt."""
+    titles = {title, f"{section_num} {title}", f"{section_num}. {title}"}
+    body = []
+    for line in lines:
+        text = " ".join(line.split())
+        if not text or text.strip("*_") in titles:
+            continue
+        if re.match(r"^#{1,6}(?: |$)", text) or re.fullmatch(r"[-_* =]+", text):
+            continue
+        if re.fullmatch(r"!\[[^\]]*\]\(.*\)", text):
+            continue
+        body.append(text)
+    return " ".join(body)
+
+
 def generate_summary(title: str, content: str, section_num: str) -> str:
-    """Call Claude to generate a 1-2 sentence summary."""
-    lines = content.split("\n")
-    if len(lines) > 500:
-        content = "\n".join(lines[:500]) + "\n\n[...truncated for summarization]"
+    """Leave short sections unannotated instead of asking Claude about the title."""
+    lines = content.split("\n", _SUMMARY_LINE_LIMIT)
+    excerpt = lines[:_SUMMARY_LINE_LIMIT]
+    if len(_summary_body(title, excerpt, section_num)) < _MIN_SUMMARY_CHARS:
+        return ""
+    if len(lines) > _SUMMARY_LINE_LIMIT:
+        content = "\n".join(excerpt) + "\n\n[...truncated for summarization]"
 
     prompt = (
         "Summarize this documentation section in 1-2 sentences. "
@@ -363,7 +386,9 @@ def parse_index_sections(index_content: str) -> dict[str, tuple[int, int, str]]:
     """
     sections: dict[str, tuple[int, int, str]] = {}
 
-    header_pattern = re.compile(r"^#{2,}\s+(\d+(?:\.\d+)*|[A-Z](?:\.\d+)*)\.?\s+(.+)$", re.MULTILINE)
+    header_pattern = re.compile(
+        r"^#{2,}\s+(\d+(?:\.\d+)*|[A-Z](?:\.\d+)*)\.?\s+(.+)$", re.MULTILINE
+    )
     lines_pattern = re.compile(r"\*\*Lines:\*\*\s*(\d+)-(\d+)")
 
     headers = list(header_pattern.finditer(index_content))
