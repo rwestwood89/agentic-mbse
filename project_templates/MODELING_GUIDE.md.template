@@ -379,6 +379,7 @@ Read the named file under the returned directory. This resolver works for source
 | `syntax-reference.md` | 10 syntax patterns quick reference |
 | `package-naming.md` | Multi-file organization, unique names |
 | `mbse-concepts.md` | Allocation, interfaces, cost patterns |
+| `ac-storage.md` | Optional example of a reusable equipment definition, two purchases and missing prices |
 | `common-mistakes.md` | Anti-patterns to avoid |
 
 ---

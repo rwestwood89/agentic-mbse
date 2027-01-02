@@ -4,6 +4,8 @@ Updated 2 January 2027.
 
 ## Shipped
 
+- The optional [AC storage example](../docs/patterns/ac-storage.md) supplies a reusable definition and two synthetic purchases through the documentation resolver. A fresh project receives the guide entry and keeps its model tree free of example equipment. [Checks](reports/2027-01-02-storage-example.md)
+
 - [Constraint extraction](research/20270102-reader-collections.md) scans attributes once per model read. Both SysIDE versions returned identical constraint records for dc3 and fusion-tea. The runtime stays on 0.8.4.
 
 - [Wrapped table cells](reports/2027-01-02-wrapped-tables.md) keep their original rows when a replacement is unavailable. The three-page REopt check restored all 26 rows and the generator overhaul range.

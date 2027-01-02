@@ -163,3 +163,7 @@ def test_extracted_wheel_installs_every_asset(wheel: Path, tmp_path: Path) -> No
         assert (target / ".codex/agents" / f"{agent}.toml").is_file(), agent
     for hook in HOOKS:
         assert (target / ".claude/hooks" / hook).is_file(), hook
+    # The guide points to opt-in examples. Init must not seed a domain catalog.
+    assert "ac-storage.md" in (target / "modeling_project/MODELING_GUIDE.md").read_text()
+    for model in (target / "models").rglob("*.sysml"):
+        assert "ac_storage_contract" not in model.read_text(), model
