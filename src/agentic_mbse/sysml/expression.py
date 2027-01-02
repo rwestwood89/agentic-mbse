@@ -591,10 +591,12 @@ def evaluate_numeric_expression(expr: Any, resolve: Callable[[Any], float] | Non
 
     # Case 1: Literal values
     if is_literal_type(expr):
+        if SysideAdapter.is_instance(expr, "LiteralString"):
+            raise UnextractableValueError("A String literal is not a number")
         if hasattr(expr, "value"):
             try:
                 return float(expr.value)
-            except ValueError as error:  # a non-numeric literal, e.g. a String
+            except ValueError as error:
                 raise UnextractableValueError(str(error)) from error
         raise UnextractableValueError(f"Literal without value: {type(expr).__name__}")
 

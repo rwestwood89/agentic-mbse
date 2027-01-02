@@ -73,6 +73,12 @@ part component {
 
 ---
 
+A label such as `attribute serial : String = "021";` is complete as written.
+Level 6 recognizes a literal assigned to the standard String type, including
+one inherited from a definition. Use a numeric attribute for arithmetic.
+Quoted digits retain their text type. Check the generator separately for
+which attributes reach a numerical package.
+
 ## Inline FORMULA vs Calc Def
 
 A design attribute may reference **same-part sibling** attributes — a supported "inline

@@ -4,6 +4,8 @@ Updated 2 January 2027.
 
 ## Shipped
 
+- [Text labels](research/20270102-string-labels.md) are complete when a literal supplies a standard String attribute. Numeric evaluation now rejects quoted digits, including inside formulas.
+
 - [Excel releases](research/20270102-workbook-intake.md) now retain original XLSX and XLSM files and a worksheet inventory. The reader identifies sheets through bounded XML metadata and leaves cell interpretation to the consumer.
 
 - [Data archives](research/20270102-archive-capture.md) now have URL and local ZIP registration with a per-file inventory. A local filename collision leaves the existing copy intact. The calculation examples now distinguish native specialization from the generator refusal.
