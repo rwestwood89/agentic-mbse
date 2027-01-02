@@ -12,7 +12,7 @@ Prioritized list of epics and features.
 
 - July constraint-wave, GAP-CLOSE, and CONSTRAINT-EXEC compatibility blockers are resolved by merged successor work. They are not pending features.
 - Docling/Pandoc research is closed; iteration-loop remains shelved. Artifact scaffolding is a draft, despite the old “spec complete” label.
-- P1 OCR/deployment gaps remain unimplemented; the PDF epic's summarization guard retains explicit item-level P2. Recent P2 registry ID reuse (closed 2026-10-04 as `PM-MATRIX-ESCAPED-PIPE`; see Completed) and empty-insight approval (closed 2026-10-06 as `PM-APPROVE-RESEARCH-EMPTY-INSIGHTS`; see Completed) are repaired. PM operation stubs and extraction provenance gaps also remain.
+- P1 OCR and deployment gaps remain open. The [P2 section guard](../reports/2027-01-02-section-summaries.md) passed offline checks. Recent P2 registry ID reuse (closed 2026-10-04 as `PM-MATRIX-ESCAPED-PIPE`; see Completed) and empty-insight approval (closed 2026-10-06 as `PM-APPROVE-RESEARCH-EMPTY-INSIGHTS`; see Completed) are repaired. PM operation stubs and extraction provenance gaps also remain.
 
 ### Newly tracked follow-ups — priority not assigned
 
@@ -47,14 +47,14 @@ Prioritized list of epics and features.
 
 **Priority**: P1
 **Effort**: ~6 days (6 items)
-**Status**: Items 1-4 complete and merged; Items 5-6 ready in backlog
+**Status**: Items 1–4 and 6 complete. Item 5 (OCR) ready.
 **Epic**: `.project/backlog/epic_pdf-extraction-improvements.md`
 
 **Problem**: v4 pipeline shipped with quality regressions (running headers, GMFT routing, equation detection) and no image output (figures, table crops all discarded). These are the "last mile" issues before production-quality extraction.
 
 **Goal**: Fix quality regressions, build unified image output pipeline (figures + table crops + future equation crops via single ImageCollector mechanism), add OCR for scanned PDFs.
 
-**Items**: ~~(1) Quality gate+routing fixes~~ ✅, ~~(2) Unified image output~~ ✅, ~~(3) Pipeline profiling~~ ✅, ~~(4) Equation region detection~~ ✅, (5) OCR integration, (6) Summarize hallucination fix
+**Items**: ~~(1) Quality gate+routing fixes~~ ✅, ~~(2) Unified image output~~ ✅, ~~(3) Pipeline profiling~~ ✅, ~~(4) Equation region detection~~ ✅, (5) OCR integration, ~~(6) Short section guard~~ ✅
 
 ---
 

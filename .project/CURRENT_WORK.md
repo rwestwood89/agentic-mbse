@@ -4,6 +4,8 @@ Updated 2 January 2027.
 
 ## Shipped
 
+- [Section summaries](reports/2027-01-02-section-summaries.md) skip excerpts under 50 characters of body text. All 151 headings in six sample documents remain navigable.
+
 - [Conditional operands](research/20270102-conditional-operands.md) now expose the references and arithmetic in both branches. Pair this reader with sysml-codegen 387875cc or a successor for generated scalar values.
 
 - [Text labels](research/20270102-string-labels.md) are complete when a literal supplies a standard String attribute. Numeric evaluation now rejects quoted digits, including inside formulas.
@@ -42,7 +44,7 @@ Updated 2 January 2027.
 
 ## Next work and open decisions
 
-Available P1 work in the [backlog](backlog/BACKLOG.md) includes PDF extraction Items 5 and 6 on OCR and inaccurate summaries. The [December review](reports/2026-12-30-lane6.md) lists the eight archived records and nine retired proposals.
+Available P1 work in the [backlog](backlog/BACKLOG.md) includes PDF extraction Item 5 on OCR. The [December review](reports/2026-12-30-lane6.md) lists the eight archived records and nine retired proposals.
 
 - The paired generator decisions on calculation coverage and String metadata are recorded in sysml-codegen at bea90956. Fusion-tea b33a0c5ec explicitly binds the 125 inputs. Recheck any remaining legacy pins against that model before extending the list.
 - PR #29 (`51d20e07`) shipped arXiv extraction. The shortcut defaults to true in `pandoc_convert.py`. The owner can still change that default.
