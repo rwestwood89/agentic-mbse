@@ -194,8 +194,10 @@ def _normalize_running_header(text: str) -> str:
     return base.strip()
 
 
-def strip_running_headers(md: str, threshold: int = 3) -> str:
+def strip_running_headers(md: str, threshold: int = 3, *, preserve: tuple[str, ...] = ()) -> str:
     """Remove repeated short lines that appear across multiple pages.
+
+    Preserve sole lines of recovered scan text even if repeated.
 
     Algorithm:
     1. Find all short standalone paragraphs (< 120 chars, in their own block).
@@ -228,6 +230,7 @@ def strip_running_headers(md: str, threshold: int = 3) -> str:
     # Identify bases to remove
     remove_bases = {base for base, count in freq.items() if count >= threshold}
 
+    remove_bases.difference_update(_normalize_running_header(line) for line in preserve)
     if not remove_bases:
         return md
 

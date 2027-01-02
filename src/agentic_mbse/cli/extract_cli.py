@@ -520,6 +520,7 @@ def cmd_extract(args: argparse.Namespace) -> int:
                 enable_tables=not args.no_tables,
                 enable_img2table=not args.no_img2table,
                 enable_docling=args.docling,
+                enable_ocr=getattr(args, "ocr", False),
                 enable_equations=not args.no_equations,
                 arxiv_html_path=Path(args.html_path) if args.html_path else None,
                 dry_run=args.dry_run,
@@ -793,6 +794,12 @@ def register_extract_subcommand(subparsers: argparse._SubParsersAction) -> None:
         default=2.0,
         metavar="USD",
         help="Claude budget in USD (default: 2.0, 0 = no Claude)",
+    )
+    p.add_argument(
+        "--ocr",
+        action="store_true",
+        help="Read scanned PDF pages with local English Docling and EasyOCR (optional, "
+        "may download model weights on first use)",
     )
     p.add_argument(
         "--no-tables",
