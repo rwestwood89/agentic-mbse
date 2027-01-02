@@ -4,6 +4,8 @@ Updated 2 January 2027.
 
 ## Shipped
 
+- [Constraint extraction](research/20270102-reader-collections.md) scans attributes once per model read. Both SysIDE versions returned identical constraint records for dc3 and fusion-tea. The runtime stays on 0.8.4.
+
 - [Wrapped table cells](reports/2027-01-02-wrapped-tables.md) keep their original rows when a replacement is unavailable. The three-page REopt check restored all 26 rows and the generator overhaul range.
 
 - [Local PDF recognition](reports/2027-01-02-scanned-pdfs.md) uses optional Docling and EasyOCR on scanned pages with no visible text. The [command](../docs/extraction.md#read-a-scanned-english-pdf) leaves normal digital pages alone. The old report’s notice remains garbled.
@@ -26,7 +28,7 @@ Updated 2 January 2027.
 
 - The SysIDE adapter exposes item definitions alongside item usages. A generator can now identify a rack declared inside a shipping item before treating the rack as a package root. See the [ownership test](../tests/test_adapter.py).
 
-- [Licensed SysIDE comparison](research/20270101-syside-comparison.md) keeps 0.8.4 pinned. Four corrected examples and a valid constructor fixture remove eleven problems under 0.11.0. Ten test failures remain on the candidate.
+- [Licensed SysIDE comparison](research/20270101-syside-comparison.md) keeps 0.8.4 pinned. Four corrected examples and a valid constructor fixture remove eleven problems under 0.11.0. The [follow-up](research/20270102-reader-collections.md) accounts for all ten remaining failures.
 
 - Initialization creates a private, commented SysIDE license placeholder when absent and explains how to run validation. Even forced initialization leaves an existing .env path alone. The license stays out of installation records. See [setup tests](../tests/test_init_license.py).
 

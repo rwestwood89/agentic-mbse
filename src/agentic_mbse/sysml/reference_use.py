@@ -31,7 +31,7 @@ from agentic_mbse.sysml.invocation_allowlist import (
     STANDARD_SUM_FUNCTION_ID,
     is_supported_invocation_id,
 )
-from agentic_mbse.sysml.syside_adapter import SysideAdapter
+from agentic_mbse.sysml.syside_adapter import SysideAdapter, collect_view
 
 __all__ = [
     "MAX_EXPRESSION_DEPTH",
@@ -167,7 +167,7 @@ def _diagnostic_reference(element: Any) -> str | None:
 def materialize_operands(expression: Any) -> tuple[Any, ...]:
     """Read one expression's complete operand sequence exactly once."""
     try:
-        operands = tuple(expression.operands)
+        operands = tuple(collect_view(expression.operands))
     except Exception as cause:
         error = evidence_error(
             SemanticEvidenceCode.OPERAND_ITERATION_FAILED,
@@ -240,7 +240,7 @@ def resolved_chain_target(expression: Any) -> Any | None:
 
 def resolved_chaining_features(feature: Any) -> tuple[Any, ...]:
     """The exact chaining features of a resolved feature, in authored order."""
-    return tuple(getattr(feature, "chaining_features", None) or ())
+    return tuple(collect_view(getattr(feature, "chaining_features", None) or ()))
 
 
 def resolved_target_fact(element: Any) -> ResolvedTargetFact | None:
@@ -259,7 +259,7 @@ def resolved_target_fact(element: Any) -> ResolvedTargetFact | None:
     owner_qn = getattr(owner, "qualified_name", None) if owner is not None else None
     redefined_names: list[str] = []
     redefined_ids = []
-    for redefinition in getattr(element, "owned_redefinitions", None) or []:
+    for redefinition in collect_view(getattr(element, "owned_redefinitions", None) or []):
         redefined_feature = getattr(redefinition, "redefined_feature", None)
         redefined_qn = getattr(redefined_feature, "qualified_name", None)
         if redefined_qn is not None:

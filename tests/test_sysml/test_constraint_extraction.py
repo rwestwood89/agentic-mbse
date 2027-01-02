@@ -277,3 +277,23 @@ def test_constraint_reference_without_exact_target_fails_by_name() -> None:
     assert caught.value.code is SemanticEvidenceCode.RESOLVED_TARGET_MISSING
     assert caught.value.reference == "Probe::missing"
     assert caught.value.location == ("root-0/model.sysml", 3)
+
+
+def test_single_attribute_scan_per_extraction_preserves_owner_links():
+    model = _load(SOURCE_FORMS)
+    expected = extract_identified_constraint_facts(model)
+    assert expected.definitions and expected.facts.contexts
+
+    class CountingModel:
+        scans = 0
+
+        def elements(self, kind, *, include_subtypes=False):
+            if kind is syside.AttributeUsage:
+                assert include_subtypes
+                self.scans += 1
+            return model.elements(kind, include_subtypes=include_subtypes)
+
+    observed = CountingModel()
+    for attempt in (1, 2):
+        assert extract_identified_constraint_facts(observed) == expected
+        assert observed.scans == attempt

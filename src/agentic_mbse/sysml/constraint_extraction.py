@@ -59,7 +59,7 @@ from agentic_mbse.sysml.reference_use import (
     resolved_chain_target,
     resolved_referent,
 )
-from agentic_mbse.sysml.syside_adapter import SysideAdapter
+from agentic_mbse.sysml.syside_adapter import SysideAdapter, collect_view
 
 __all__ = [
     "extract_expression_ir",
@@ -211,8 +211,30 @@ def _vacuous_asserted_gate_fact(
     )
 
 
+class _OwnedAttributes:
+    """Group one extraction's attribute usages by the exact owner object.
+
+    Hold the owners as well as their children for the duration of this read.
+    Distinct anonymous owners and same-named definitions must stay separate.
+    """
+
+    def __init__(self, model: Any) -> None:
+        self.groups: dict[int, tuple[Any, list[Any]]] = {}
+        for feature in SysideAdapter.elements_of_type(
+            model, "AttributeUsage", include_subtypes=True
+        ):
+            owner = getattr(feature, "owner", None)
+            if owner is not None:
+                self.groups.setdefault(id(owner), (owner, []))[1].append(feature)
+
+    def of(self, owner: Any) -> list[Any]:
+        group = self.groups.get(id(owner))
+        return group[1] if group is not None else []
+
+
 def _extract_constraint_facts(
     model: Any,
+    attributes: _OwnedAttributes,
 ) -> tuple[ConstraintFacts, tuple[_ExtractedConstraintUsage, ...]]:
     """Extract neutral facts and retain their live producer association internally."""
     ctx = _ExtractionContext()
@@ -231,7 +253,7 @@ def _extract_constraint_facts(
         if qualified_name is None:
             return []
         if qualified_name not in formals_cache:
-            formals_cache[qualified_name] = _definition_formals(model, definition, ctx)
+            formals_cache[qualified_name] = _definition_formals(attributes, definition, ctx)
         return formals_cache[qualified_name]
 
     definitions_by_qn: dict[str, Any] = {}
@@ -272,7 +294,7 @@ def _extract_constraint_facts(
     contexts = [
         fact
         for context in sorted(candidate_contexts, key=lambda item: _qualified_name(item) or "")
-        if (fact := _context_fact(model, context, ctx)) is not None
+        if (fact := _context_fact(attributes, context, ctx)) is not None
     ]
 
     return (
@@ -293,7 +315,8 @@ def extract_identified_constraint_facts(model: Any) -> IdentifiedConstraintFacts
     schema. Exact sidecars are captured while the live SysIDE elements are still
     available, using the adapter as the sole UUID boundary.
     """
-    facts, usage_records = _extract_constraint_facts(model)
+    attributes = _OwnedAttributes(model)
+    facts, usage_records = _extract_constraint_facts(model, attributes)
 
     ctx = _ExtractionContext()
     formals_by_id: dict[UUID, list[FormalFact]] = {}
@@ -301,7 +324,7 @@ def extract_identified_constraint_facts(model: Any) -> IdentifiedConstraintFacts
     def exact_formals(definition: Any) -> list[FormalFact]:
         definition_id = SysideAdapter.element_id(definition)
         if definition_id not in formals_by_id:
-            formals_by_id[definition_id] = _definition_formals(model, definition, ctx)
+            formals_by_id[definition_id] = _definition_formals(attributes, definition, ctx)
         return formals_by_id[definition_id]
 
     definitions_by_id: dict[UUID, IdentifiedConstraintDefinition] = {}
@@ -384,7 +407,7 @@ def _direct_types(element: Any) -> list[str]:
         return []
     return [
         name
-        for item in getattr(element, "types", ())
+        for item in collect_view(getattr(element, "types", ()))
         if (name := _qualified_name(item)) is not None
     ]
 
@@ -432,7 +455,7 @@ def _unit_definition_qn(unit_element: Any) -> str | None:
     """
     if unit_element is None:
         return None
-    for candidate in getattr(unit_element, "types", ()):
+    for candidate in collect_view(getattr(unit_element, "types", ())):
         if _conforms(candidate, *_MEASUREMENT_UNIT_QN):
             return _qualified_name(candidate)
     return None
@@ -440,8 +463,8 @@ def _unit_definition_qn(unit_element: Any) -> str | None:
 
 def _quantity_feature_dimension(result_type: Any) -> str | None:
     """A quantity feature's dimension, reached by following its value type's `mRef` member."""
-    for value_type in getattr(result_type, "types", ()):
-        for member in getattr(value_type, "members", ()):
+    for value_type in collect_view(getattr(result_type, "types", ())):
+        for member in collect_view(getattr(value_type, "members", ())):
             if getattr(member, "name", None) != "mRef":
                 continue
             dimension = _unit_definition_qn(member)
@@ -486,7 +509,7 @@ def _operand_type_fact(expression: Any) -> OperandTypeFact:
     enumeration_type = next(
         (
             item
-            for item in getattr(result_type, "types", ())
+            for item in collect_view(getattr(result_type, "types", ()))
             if SysideAdapter.is_instance(item, "EnumerationDefinition")
         ),
         None,
@@ -747,18 +770,14 @@ def _has_default(feature: Any) -> bool:
     return any(
         SysideAdapter.is_instance(relationship, "FeatureValue")
         and bool(getattr(relationship, "is_default", False))
-        for relationship in getattr(feature, "owned_relationships", ())
+        for relationship in collect_view(getattr(feature, "owned_relationships", ()))
     )
 
 
-def _definition_formals(model: Any, definition: Any, ctx: _ExtractionContext) -> list[FormalFact]:
-    formals = [
-        feature
-        for feature in SysideAdapter.elements_of_type(
-            model, "AttributeUsage", include_subtypes=True
-        )
-        if getattr(feature, "owner", None) is definition and _direction(feature) == "in"
-    ]
+def _definition_formals(
+    attributes: _OwnedAttributes, definition: Any, ctx: _ExtractionContext
+) -> list[FormalFact]:
+    formals = [feature for feature in attributes.of(definition) if _direction(feature) == "in"]
     return [
         FormalFact(
             name=formal.name,
@@ -780,12 +799,12 @@ def _actuals(constraint: Any, ctx: _ExtractionContext) -> list[ActualFact]:
             direction=_direction(parameter),
             formal_targets=sorted(
                 name
-                for relationship in getattr(parameter, "owned_redefinitions", ())
+                for relationship in collect_view(getattr(parameter, "owned_redefinitions", ()))
                 if (name := _qualified_name(relationship.redefined_feature)) is not None
             ),
             value=_expression_ir(getattr(parameter, "feature_value_expression", None), ctx),
         )
-        for parameter in getattr(constraint, "owned_parameters", ())
+        for parameter in collect_view(getattr(constraint, "owned_parameters", ()))
     ]
     return sorted(actuals, key=lambda item: item.name or "")
 
@@ -884,7 +903,9 @@ def _inheritance_index(constraints: list[Any], contexts: list[Any]) -> dict[int,
     if not result:
         return result
     for context in contexts:
-        keys = by_id.keys() & {id(feature) for feature in getattr(context, "features", ())}
+        keys = by_id.keys() & {
+            id(feature) for feature in collect_view(getattr(context, "features", ()))
+        }
         if not keys:
             continue
         name = _qualified_name(context)
@@ -936,18 +957,17 @@ def _candidate_contexts(model: Any) -> Iterator[Any]:
         yield from SysideAdapter.elements_of_type(model, type_name)
 
 
-def _redefinitions(model: Any, context: Any, ctx: _ExtractionContext) -> list[RedefinitionFact]:
+def _redefinitions(
+    attributes: _OwnedAttributes, context: Any, ctx: _ExtractionContext
+) -> list[RedefinitionFact]:
     redefinitions = [
         RedefinitionFact(
             feature=_qualified_name(feature),
             redefines=_qualified_name(relationship.redefined_feature),
             value=_expression_ir(getattr(feature, "feature_value_expression", None), ctx),
         )
-        for feature in SysideAdapter.elements_of_type(
-            model, "AttributeUsage", include_subtypes=True
-        )
-        if getattr(feature, "owner", None) is context
-        for relationship in getattr(feature, "owned_redefinitions", ())
+        for feature in attributes.of(context)
+        for relationship in collect_view(getattr(feature, "owned_redefinitions", ()))
     ]
     return sorted(redefinitions, key=lambda item: item.feature or "")
 
@@ -964,10 +984,12 @@ def _is_standard_library_element(element: Any) -> bool:
     return tier is SysideAdapter.document_tier_type().StandardLibrary
 
 
-def _context_fact(model: Any, context: Any, ctx: _ExtractionContext) -> ContextFact | None:
+def _context_fact(
+    attributes: _OwnedAttributes, context: Any, ctx: _ExtractionContext
+) -> ContextFact | None:
     general_types = sorted(
         name
-        for relationship in getattr(context, "owned_specializations", ())
+        for relationship in collect_view(getattr(context, "owned_specializations", ()))
         if (
             SysideAdapter.is_instance(relationship, "Subclassification")
             or SysideAdapter.is_instance(relationship, "FeatureTyping")
@@ -977,13 +999,13 @@ def _context_fact(model: Any, context: Any, ctx: _ExtractionContext) -> ContextF
     )
     inherited_constraints = sorted(
         name
-        for feature in getattr(context, "features", ())
+        for feature in collect_view(getattr(context, "features", ()))
         if SysideAdapter.is_instance(feature, "ConstraintUsage")
         and getattr(feature, "owner", None) is not context
         and not _is_standard_library_element(feature)
         and (name := _qualified_name(feature)) is not None
     )
-    redefinitions = _redefinitions(model, context, ctx)
+    redefinitions = _redefinitions(attributes, context, ctx)
     if not general_types and not inherited_constraints and not redefinitions:
         return None
     return ContextFact(

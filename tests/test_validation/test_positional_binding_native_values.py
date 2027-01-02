@@ -9,6 +9,7 @@ the native side on the retained prototype fixtures, evaluated the way the protot
 
 from __future__ import annotations
 
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,7 @@ import pytest
 from agentic_mbse.sysml.syside_adapter import get_syside
 
 syside = get_syside()
+CANDIDATE = version("syside") == "0.11.0"
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "positional_binding" / "native_values"
 
@@ -34,7 +36,15 @@ def _evaluate(scope: Any, feature: Any, model: Any) -> tuple[Any, list[str]]:
 
 def evaluate_r(path: Path) -> tuple[Any, list[str]]:
     """Native value of `q.v = c.r` in a `sub_*.sysml` fixture."""
-    model, _ = syside.load_model([str(path)])
+    if CANDIDATE and path.name == "sub_mixed.sysml":
+        with pytest.raises(syside.ModelError) as raised:
+            syside.load_model([str(path)])
+        assert [str(d.code) for d in raised.value.diagnostics.errors] == [
+            "namespace-distinguishability"
+        ]
+        model = raised.value.model
+    else:
+        model, _ = syside.load_model([str(path)])
     q = _part(model, "q")
     (v,) = [f for f in q.owned_features.collect() if f.name == "v"]
     return _evaluate(q, v, model)

@@ -19,7 +19,7 @@ from agentic_mbse.sysml.expression import (
     Unextractable,
     evaluate_true_static_expression,
 )
-from agentic_mbse.sysml.syside_adapter import SysideAdapter
+from agentic_mbse.sysml.syside_adapter import SysideAdapter, collect_view
 from agentic_mbse.sysml.types import Severity, ValidationCode, ValidationIssue
 
 from .adr002 import (
@@ -210,7 +210,7 @@ def check_calc_def_structure(model: Any) -> list[ValidationIssue]:
 
             params_without_direction: list[str] = []
 
-            for member in calc_def.owned_members:
+            for member in collect_view(calc_def.owned_members):
                 if not hasattr(member, "name"):
                     continue
 
@@ -244,7 +244,7 @@ def _is_string_label(attr: Any) -> bool:
     if not SysideAdapter.is_instance(attr.feature_value_expression, "LiteralString"):
         return False
     # SysIDE also reports the implicit base types, including for a redefinition.
-    types = {str(t.qualified_name) for t in attr.types}
+    types = {str(t.qualified_name) for t in collect_view(attr.types)}
     return types - {"Base::Anything", "Base::DataValue"} == {"ScalarValues::String"}
 
 

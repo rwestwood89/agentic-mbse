@@ -16,7 +16,7 @@ when actually using syside parsing functionality.
 
 from __future__ import annotations
 
-from collections.abc import Collection, Iterator
+from collections.abc import Collection, Iterable, Iterator
 from enum import IntEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
@@ -33,6 +33,7 @@ __all__ = [
     "EXCLUDED_CONSTRAINT_TYPES",
     "is_droppable_constraint",
     "get_syside",
+    "collect_view",
 ]
 
 # Requirement-side ConstraintUsage subtypes that are NOT dropped executable
@@ -48,6 +49,18 @@ EXCLUDED_CONSTRAINT_TYPES: tuple[str, ...] = ("RequirementUsage",)
 
 # Lazy syside import
 _syside = None
+
+
+def collect_view(view: Any) -> Iterable[Any]:
+    """Read a SysIDE view once, preserving order and repeated objects.
+
+    Python iteration can fall back to one indexed lookup per element. SysIDE
+    0.11 deprecates that path. Native views expose collect on both supported
+    test readers. Leave ordinary Python iterables and fallback tuples intact.
+    """
+    if callable(getattr(type(view), "collect", None)):
+        return cast(Iterable[Any], view.collect())
+    return cast(Iterable[Any], view)
 
 
 def get_syside():
