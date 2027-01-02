@@ -726,7 +726,7 @@ def extract_pdf(
         elif decision.action == PageAction.GMFT_APPEND and page_tables:
             page_md = insert_tables_at_end(page.markdown, page_tables)
         elif decision.action == PageAction.STRIP_FALSE:
-            page_md = strip_pipe_tables(page.markdown)
+            page_md = strip_pipe_tables(page.markdown, auto_headers_only=True)
         elif decision.action == PageAction.STRIP_BROKEN:
             page_md = strip_pipe_tables(page.markdown)
         else:

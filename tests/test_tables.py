@@ -124,6 +124,9 @@ class TestHasColHeaders:
         md = "| Col1 | Col2 | Col3 |\n|---|---|---|"
         assert has_col_headers(md)
 
+    def test_col_in_data_row(self):
+        assert not has_col_headers("| Label | Default |\n|---|---|\n| Col1 | 17 |")
+
     def test_no_col_headers(self):
         md = "| Name | Age |\n|---|---|"
         assert not has_col_headers(md)

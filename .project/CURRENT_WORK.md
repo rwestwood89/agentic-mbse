@@ -4,6 +4,8 @@ Updated 2 January 2027.
 
 ## Shipped
 
+- [Wrapped table cells](reports/2027-01-02-wrapped-tables.md) keep their original rows when a replacement is unavailable. The three-page REopt check restored all 26 rows and the generator overhaul range.
+
 - [Local PDF recognition](reports/2027-01-02-scanned-pdfs.md) uses optional Docling and EasyOCR on scanned pages with no visible text. The [command](../docs/extraction.md#read-a-scanned-english-pdf) leaves normal digital pages alone. The old report’s notice remains garbled.
 
 - [Section summaries](reports/2027-01-02-section-summaries.md) skip excerpts under 50 characters of body text. All 151 headings in six sample documents remain navigable.

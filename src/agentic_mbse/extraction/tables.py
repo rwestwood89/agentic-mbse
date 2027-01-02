@@ -95,17 +95,21 @@ def has_br_in_tables(markdown: str) -> bool:
 
 def has_col_headers(markdown: str) -> bool:
     """Check if table rows have auto-generated ColN headers (Col1, Col2, etc.)."""
+    in_block = False
     for line in markdown.split("\n"):
-        if _is_table_row(line) and _COL_HEADER_RE.search(line):
+        row = _is_table_row(line)
+        if row and not in_block and _COL_HEADER_RE.search(line):
             return True
+        in_block = row
     return False
 
 
-def strip_pipe_tables(markdown: str) -> str:
+def strip_pipe_tables(markdown: str, *, auto_headers_only: bool = False) -> str:
     """Remove all pipe-table blocks from markdown.
 
     Only strips blocks of real table rows (starting with |).  Preserves
-    equation bars and other lines with incidental pipe characters.
+    equation bars and other lines with incidental pipe characters. When
+    auto_headers_only is set, require a ColN marker in the first row.
     """
     lines = markdown.split("\n")
     result = []
@@ -115,9 +119,12 @@ def strip_pipe_tables(markdown: str) -> str:
         line = lines[i]
 
         if _is_table_row(line):
-            # Skip the entire table block
+            start = i
             while i < len(lines) and _is_table_row(lines[i]):
                 i += 1
+            if auto_headers_only and not _COL_HEADER_RE.search(line):
+                result.extend(lines[start:i])
+                continue
             # Also skip trailing blank lines after table
             while i < len(lines) and not lines[i].strip():
                 i += 1

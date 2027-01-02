@@ -235,12 +235,13 @@ class TestRouting:
         d = route_page(a, None, page_md, within_claude_budget=True)
         assert d.action == PageAction.STRIP_FALSE
 
-    def test_strip_broken(self):
-        """needs_gmft + no GMFT tables + <br> artifacts → STRIP_BROKEN."""
+    def test_keep_wrapped_cells(self):
+        """A wrapped cell alone does not justify removing a table."""
         a = PageAssessment(page_num=0, needs_gmft=True, table_anomaly=True)
         page_md = "| a<br>b | c |\n|---|---|\n| d | e |"
         d = route_page(a, None, page_md, within_claude_budget=True)
-        assert d.action == PageAction.STRIP_BROKEN
+        assert d.action == PageAction.KEEP
+        assert any("wrapped" in reason for reason in d.reasons)
 
     def test_claude_over_budget_no_gmft_keeps(self):
         """needs_claude, over budget, no table issues → KEEP (can't help)."""

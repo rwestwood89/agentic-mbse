@@ -97,12 +97,13 @@ PDFs go through an 8-step pipeline:
 7. **Claude page enhancement** — Sends selected pages to Claude for vision-based re-extraction. Each result is validated against the original before acceptance.
 
 8. **Route and merge** — Each page gets routed to a final action based on the quality assessment and available results:
-   - **KEEP** — page is fine, use as-is
+   - **KEEP** — retain the original page, including wrapped table cells when a replacement is unavailable
    - **CLAUDE_REPLACE** — replace with Claude's re-extraction (math/density issues, within budget)
    - **GMFT_REPLACE** — replace inline tables with GMFT-detected tables (table anomalies)
    - **GMFT_APPEND** — append GMFT tables that pymupdf4llm missed
-   - **STRIP_FALSE** — remove falsely-detected tables (ColN auto-headers from diagrams)
-   - **STRIP_BROKEN** — remove broken tables (`<br>` artifacts)
+   - **STRIP_FALSE** — remove only pipe-table blocks with generated `ColN` labels in the first row
+
+Earlier reports can contain `strip_broken`. When a table contains `<br>` and no replacement passes filtering, the reader now keeps the original rows and records the reason in `decisions.json`. Check the PDF before relying on column alignment or numbers split across lines.
 
 The final markdown is assembled from all merged pages with output metrics computed.
 

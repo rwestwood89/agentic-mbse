@@ -1063,6 +1063,40 @@ class TestExtractPdfRouteAndMerge:
         assert "Text after" in result.markdown
         assert "Col1" not in result.markdown
 
+    def test_keep_wrapped_numbers_without_replacement(self):
+        md = (
+            "| Item | Default<br>value | Source |\n|---|---|---|\n"
+            "| Account | 17<br>years | Field<br>estimate |\n"
+            "| Duty | 31,000<br>hours | Time<br>series |"
+        )
+        with (
+            _patch_pandoc_unavailable(),
+            _patch_base([_page(0, md)]),
+            _patch_tables(),
+            _patch_claude_page(),
+        ):
+            result = extract_pdf(Path("/fake.pdf"), PipelineConfig(claude_budget_usd=0))
+        assert "31,000" in result.markdown
+        assert "17" in result.markdown
+        assert result.decisions[0].action == PageAction.KEEP
+
+    def test_strip_false_leaves_other_tables(self):
+        md = (
+            "| Col1 | Col2 |\n|---|---|\n| drawing | label |\n\n"
+            "| Item | Default<br>value |\n|---|---|\n"
+            "| Col2 | 17<br>years |\n| Duty | 31,000<br>hours |"
+        )
+        with (
+            _patch_pandoc_unavailable(),
+            _patch_base([_page(0, md)]),
+            _patch_tables(),
+            _patch_claude_page(),
+        ):
+            result = extract_pdf(Path("/fake.pdf"), PipelineConfig(claude_budget_usd=0))
+        assert "drawing" not in result.markdown
+        assert "31,000" in result.markdown
+        assert "17" in result.markdown
+
     def test_merge_strip_broken(self):
         """STRIP_BROKEN action → pipe tables removed from page."""
         page_md = "# Page\n\nContent.\n\n| X | Y |\n|---|---|\n| 1 | 2 |\n\nMore content."

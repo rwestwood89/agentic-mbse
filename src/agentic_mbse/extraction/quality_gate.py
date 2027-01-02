@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from agentic_mbse.extraction.tables import has_br_in_tables, has_col_headers
 from agentic_mbse.extraction.types import (
     DetectedTable,
     PageAction,
@@ -255,26 +256,6 @@ def _assess_text_density(md: str, min_chars: int) -> tuple[bool, list[str]]:
 # ---------------------------------------------------------------------------
 
 
-def _has_col_headers(md: str) -> bool:
-    """Check if table rows have auto-generated ColN headers."""
-    for line in md.split("\n"):
-        stripped = line.strip()
-        if stripped.startswith("|") and stripped.count("|") >= 2:
-            if _COL_HEADER_RE.search(stripped):
-                return True
-    return False
-
-
-def _has_br_in_tables(md: str) -> bool:
-    """Check if any real table rows contain <br> artifacts."""
-    for line in md.split("\n"):
-        stripped = line.strip()
-        if stripped.startswith("|") and stripped.count("|") >= 2:
-            if "<br>" in stripped.lower():
-                return True
-    return False
-
-
 def has_pipe_tables(md: str) -> bool:
     """Check if the markdown contains any pipe table rows.
 
@@ -416,7 +397,7 @@ def route_page(
     1. needs_claude + within_budget → CLAUDE_REPLACE
     2. needs_claude + over_budget + needs_gmft + tables → GMFT_REPLACE
     3. needs_gmft + tables → GMFT_REPLACE or GMFT_APPEND
-    4. needs_gmft + no tables → STRIP_FALSE or STRIP_BROKEN or KEEP
+    4. needs_gmft + no tables → STRIP_FALSE or KEEP
     5. tables available + no issues → GMFT_APPEND (pymupdf missed tables)
     6. Default → KEEP
 
@@ -456,12 +437,14 @@ def route_page(
 
     # 4. Table issues but no GMFT — strip problematic tables or keep
     if assessment.needs_gmft and not has_tables:
-        if _has_col_headers(page_markdown):
+        if has_col_headers(page_markdown):
             reasons.append("ColN auto-headers detected, no GMFT — stripping false tables")
             return PageDecision(assessment.page_num, PageAction.STRIP_FALSE, reasons)
-        if _has_br_in_tables(page_markdown):
-            reasons.append("<br> artifacts in tables, no GMFT — stripping broken tables")
-            return PageDecision(assessment.page_num, PageAction.STRIP_BROKEN, reasons)
+        if has_br_in_tables(page_markdown):
+            reasons.append(
+                "No replacement for wrapped cells. Retained the original table for review."
+            )
+            return PageDecision(assessment.page_num, PageAction.KEEP, reasons)
         # Table anomaly flagged but neither ColN nor <br> matched — keep as-is
         reasons.append("Table anomaly detected but no specific strip action applicable — keeping")
         return PageDecision(assessment.page_num, PageAction.KEEP, reasons)
