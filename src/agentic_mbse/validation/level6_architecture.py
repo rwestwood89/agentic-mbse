@@ -239,6 +239,15 @@ def check_calc_def_structure(model: Any) -> list[ValidationIssue]:
     return issues
 
 
+def _is_string_label(attr: Any) -> bool:
+    """Accept literal metadata only when the resolved type is unambiguously String."""
+    if not SysideAdapter.is_instance(attr.feature_value_expression, "LiteralString"):
+        return False
+    # SysIDE also reports the implicit base types, including for a redefinition.
+    types = {str(t.qualified_name) for t in attr.types}
+    return types - {"Base::Anything", "Base::DataValue"} == {"ScalarValues::String"}
+
+
 def check_design_attr_completeness(
     model: Any,
     design_path_filter: str | None = "designs",
@@ -248,8 +257,8 @@ def check_design_attr_completeness(
 
     Checks:
     - Design attrs in designs/ have feature_value_expression or binding
-    - Design attrs with values produce extractable numeric defaults, except EXPOSE
-      bindings (see is_expose_binding), which are complete as written
+    - Literal String labels and EXPOSE bindings are complete as written
+    - Numeric defaults and same-part formulas must be extractable
 
     Args:
         model: Parsed SysML model
@@ -294,6 +303,8 @@ def check_design_attr_completeness(
             )
 
             if has_value:
+                if _is_string_label(attr):
+                    continue
                 # D3 (L6-EXPOSE-CONSISTENCY): an EXPOSE binding is complete. Its value
                 # comes from the bound source, so it needs no numeric default and the
                 # static evaluator does not apply.

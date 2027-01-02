@@ -131,3 +131,52 @@ def test_inheritance_scan_is_once_per_context_and_uses_identity():
         id(equal_but_distinct): [],
     }
     assert [c.reads for c in (owner, z, a)] == [1, 1, 1]
+
+
+def test_labels_can_be_declared_or_inherited(tmp_path):
+    (tmp_path / "library").mkdir()
+    (tmp_path / "library" / "unit.sysml").write_text(
+        "package Lib { private import ScalarValues::*; part def Unit { attribute label : String; } }"
+    )
+    _write(
+        tmp_path / "designs",
+        """
+        part aunit : Lib::Unit { attribute :>> label = "PV"; }
+        part bunit : Lib::Unit { :>> label = "solar"; }
+        part cunit {
+            attribute serial : String = "021";
+            attribute unused : String = "";
+            attribute number : Real = 21.0;
+        }
+        """,
+    )
+    assert validate_syntax(str(tmp_path)).success
+    result = validate_architecture(str(tmp_path))
+    assert result.success, result.issues
+    # Bare :>> is a ReferenceUsage. The four AttributeUsages are still counted.
+    assert result.metrics["Design attrs checked"] == 4
+
+
+def test_labels_are_never_numeric_operands(tmp_path):
+    models = _write(
+        tmp_path / "designs",
+        """
+        part p {
+            attribute serial : String = "021";
+            attribute missing : String;
+            attribute bad : Real = "PV";
+            attribute digits : Real = "12";
+            attribute from_label : Real = serial * 2.0;
+            attribute quoted : Real = "2" * 3.0;
+            attribute good : Real = 2 * 3.0;
+        }
+        """,
+    )
+    issues = validate_architecture(models).structured_issues
+    assert sorted((i.code.value, i.element_name) for i in issues) == [
+        ("L6_DESIGN_ATTR_INCOMPLETE", "P::p::missing"),
+        ("L6_DESIGN_ATTR_UNEXTRACTABLE", "P::p::bad"),
+        ("L6_DESIGN_ATTR_UNEXTRACTABLE", "P::p::digits"),
+        ("L6_DESIGN_ATTR_UNEXTRACTABLE", "P::p::from_label"),
+        ("L6_DESIGN_ATTR_UNEXTRACTABLE", "P::p::quoted"),
+    ]
