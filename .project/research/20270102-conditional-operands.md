@@ -7,3 +7,9 @@ With SysIDE 0.8.4 the first operand of an if operator is the condition. Each of 
 ## Acceptance
 
 Use the adapter’s mapped types, the owner relation and the existing operand reader. Never infer a target from text. Keep both branch expressions in the neutral tree and inspect their references in order. Check literals, arithmetic, repeated references, chains and nesting. Reject an incomplete or wrong-owner branch. Keep the reference count and source text stable outside this shape. Reconstruct a valid, parenthesized conditional for display. Preserve serialization and unsupported-operator coverage. No new executable constraint or Level 6 operator policy. Verify refusal behavior in the paired generator before integrating and record any changed answers explicitly.
+
+## Verification
+
+The full unpaid suite against the conditional generator passed 3,750 tests. Three skipped and 17 slow or corpus tests were deselected. All six checks of the three examples in the conditionals guide passed. The temperature example now gives its input an explicit local value. The former example accidentally referenced the library quantity.
+
+With sysml-codegen 387875cc the two named calculation examples and five computed attribute examples generate. Unsupported bindings and constraints still stop at their own policy checks. All 208 real execution tests passed, including guarded division in live and snapshot packages. Upgrade both packages together. An older generator may join the newly exposed operands in the wrong order.
