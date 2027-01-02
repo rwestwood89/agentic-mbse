@@ -69,7 +69,7 @@ class FeatureReferenceNode:
 
 @dataclass
 class OperatorNode:
-    """An n-ary operator node: arithmetic, comparison, or Boolean connective.
+    """An n-ary operator node: arithmetic, conditional, comparison, or Boolean connective.
 
     `operand_type` is `None` on comparison/connective nodes — they are propositions, not
     values.

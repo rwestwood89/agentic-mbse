@@ -204,9 +204,9 @@ For doc comment field content requirements and citation patterns, see the **sour
 
 **Conditional expressions:**
 ```sysml
-attribute diff : Real = if x > y? x - y else y - x;
+attribute diff : Real = if x > y? (x - y) else (y - x);
 ```
-The code generator does not accept this today. If the model will be generated, run `sysml-codegen check` before relying on it.
+Generated numeric attributes and named calculation outputs can select values with a scalar comparison. The code generator does not accept a conditional as a direct input binding or constraint predicate. For generated studies, run `sysml-codegen check` before relying on a conditional and check for manual stubs.
 
 **Constraints — the blessed shape is bindings-only:**
 ```sysml

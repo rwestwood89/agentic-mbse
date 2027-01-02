@@ -311,8 +311,7 @@ def test_guidance_says_a_failed_assert_stops_nothing(relative):
     assert "must check the constraint verdicts before using the numbers" in text
 
 
-# Each place that teaches a conditional or a library function the generator refuses
-# (evidence/risk1-reruns.md: check refused both conditional forms and `min`).
+# Each place that teaches conditionals or library calls identifies the supported subset.
 CHECK_FIRST = (
     "project_templates/MODELING_GUIDE.md.template",
     "skills/sysml-conventions/SKILL.md",
@@ -326,7 +325,11 @@ CHECK_FIRST = (
 @pytest.mark.parametrize("relative", CHECK_FIRST)
 def test_conditional_and_function_teaching_says_run_check_first(relative):
     text = (REPO_ROOT / relative).read_text(encoding="utf-8")
-    assert "The code generator does not accept" in text
+    if relative.startswith("agents/"):
+        assert "RealFunctions::sqrt" in text
+    else:
+        assert "named calculation outputs" in text
+        assert "direct input binding or constraint predicate" in text
     assert "run `sysml-codegen check` before relying on" in text
 
 

@@ -2,7 +2,9 @@
 
 Definitive syntax reference for conditional expressions in SysML v2 / KerML.
 
-> The code generator does not accept conditional expressions today, in an attribute or in a calc def (`SI_EVIDENCE_INCOMPLETE`). If the model will be generated, run `sysml-codegen check` before relying on one, and prefer type specialization (below) to choose a value per variant.
+> Generated numeric attributes and named calculation outputs can select values with a scalar comparison. The code generator does not accept a conditional as a direct input binding or constraint predicate. For generated studies, run `sysml-codegen check` before relying on a conditional and check for manual stubs.
+
+An expression such as `if power > 0.0 ? (energy / power) else 0.0` skips the division at zero power. The graph still loads inputs and evaluates upstream calculations for both branches. Keep the guarded operation inside the branch. Parenthesize arithmetic in each branch. Enum selection below illustrates SysML syntax only.
 
 ## Quick Reference
 
@@ -27,7 +29,7 @@ Definitive syntax reference for conditional expressions in SysML v2 / KerML.
 ### Basic Conditional
 
 ```sysml
-attribute diff : Real = if x > y? x - y else y - x;
+attribute diff : Real = if x > y? (x - y) else (y - x);
 ```
 
 ### Chained Conditionals
@@ -51,12 +53,12 @@ attribute alpha_fraction : Real =
 
 ### In Calc Definitions
 
-<!-- @tool-example fails="SI_EVIDENCE_INCOMPLETE" -->
+<!-- @tool-example -->
 ```sysml
 calc def ConditionalTest {
     in attribute x : Real;
     in attribute y : Real;
-    out attribute diff : Real = if x > y? x - y else y - x;
+    out attribute diff : Real = if x > y? (x - y) else (y - x);
 }
 ```
 
@@ -91,18 +93,20 @@ attribute x = if condition trueValue else falseValue;
 
 | Approach | Use When |
 |----------|----------|
-| **Conditional expressions** | The model is not generated, and a value is selected by a condition |
-| **Type specialization** | The model is generated (the generator refuses conditionals), or variants differ in behavior or need their own documentation |
+| **Conditional expressions** | A comparison selects one numeric value |
+| **Type specialization** | Variants differ in behavior or need their own documentation |
 
 ### Conditional Expression Example
 
-<!-- @tool-example fails="SI_EVIDENCE_INCOMPLETE" -->
+<!-- @tool-example -->
 ```sysml
-// Parses, but the generator refuses it; use only in a model that is not generated
-attribute efficiency : Real =
-    if temperature < 100? 0.95
-    else if temperature < 300? 0.85
-    else 0.60;
+part converter {
+    attribute inlet_degC : Real = 120.0;
+    attribute efficiency : Real =
+        if inlet_degC < 100? 0.95
+        else if inlet_degC < 300? 0.85
+        else 0.60;
+}
 ```
 
 ### Type Specialization Example
